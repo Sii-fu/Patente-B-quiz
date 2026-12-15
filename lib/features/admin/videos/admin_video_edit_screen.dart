@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import '../../../services/translation_service.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../l10n/app_localizations.dart';
 import '../services/admin_repository.dart';
@@ -31,6 +32,11 @@ class _AdminVideoEditScreenState extends State<AdminVideoEditScreen> {
   late final TextEditingController _titleItController;
   late final TextEditingController _titleEnController;
   late final TextEditingController _titleBnController;
+  late final AutoTranslateGroup _trTitle = AutoTranslateGroup(
+    italian: _titleItController,
+    english: _titleEnController,
+    bangla: _titleBnController,
+  );
   late final TextEditingController _youtubeUrlController;
   late final TextEditingController _durationController;
   late final TextEditingController _displayOrderController;
@@ -81,6 +87,7 @@ class _AdminVideoEditScreenState extends State<AdminVideoEditScreen> {
 
   @override
   void dispose() {
+    _trTitle.dispose();
     _titleItController.dispose();
     _titleEnController.dispose();
     _titleBnController.dispose();
@@ -181,6 +188,8 @@ class _AdminVideoEditScreenState extends State<AdminVideoEditScreen> {
   bool _isValidYouTubeUrl(String url) => _extractYouTubeId(url) != null;
 
   Future<void> _save() async {
+    await _trTitle.settle();
+    if (!mounted) return;
     if (!_formKey.currentState!.validate()) return;
     if (!_isLiveClass && _selectedChapterId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -280,6 +289,7 @@ class _AdminVideoEditScreenState extends State<AdminVideoEditScreen> {
                 return null;
               },
             ),
+            const AutoTranslateSourceHint(),
             const SizedBox(height: 12),
             TextFormField(
               controller: _titleEnController,
@@ -288,6 +298,7 @@ class _AdminVideoEditScreenState extends State<AdminVideoEditScreen> {
                 border: const OutlineInputBorder(),
               ),
             ),
+            AutoTranslateHint(group: _trTitle, lang: 'en'),
             const SizedBox(height: 12),
             TextFormField(
               controller: _titleBnController,
@@ -296,6 +307,7 @@ class _AdminVideoEditScreenState extends State<AdminVideoEditScreen> {
                 border: const OutlineInputBorder(),
               ),
             ),
+            AutoTranslateHint(group: _trTitle, lang: 'bn'),
             const SizedBox(height: 12),
             TextFormField(
               controller: _youtubeUrlController,

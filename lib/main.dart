@@ -9,6 +9,7 @@ import 'l10n/app_localizations.dart';
 import 'utils/theme.dart';
 import 'utils/constants.dart';
 import 'services/secure_storage_service.dart';
+import 'services/device_binding_service.dart';
 import 'providers/language_provider.dart';
 import 'providers/theme_provider.dart';
 import 'features/auth/screens/splash_screen.dart';
@@ -86,17 +87,62 @@ class PatenteQuizApp extends StatefulWidget {
   State<PatenteQuizApp> createState() => _PatenteQuizAppState();
 }
 
-class _PatenteQuizAppState extends State<PatenteQuizApp> {
+class _PatenteQuizAppState extends State<PatenteQuizApp>
+    with WidgetsBindingObserver {
   /// Lets the auth listener navigate without needing a BuildContext.
   static final GlobalKey<NavigatorState> navigatorKey =
       GlobalKey<NavigatorState>();
 
   StreamSubscription<AuthState>? _authSubscription;
+  Timer? _deviceCheckTimer;
+  DateTime? _lastDeviceCheck;
+  bool _deviceCheckRunning = false;
 
   @override
   void initState() {
     super.initState();
     _listenForPasswordRecovery();
+    WidgetsBinding.instance.addObserver(this);
+    // A phone left open keeps being checked, so a shared account cannot sit
+    // logged in on two phones at once.
+    _deviceCheckTimer = Timer.periodic(
+      const Duration(minutes: 5),
+      (_) => _checkDevice(),
+    );
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _checkDevice(throttle: true);
+  }
+
+  /// Signs the student out if the account now belongs to another phone (or
+  /// an admin reset the link). The splash screen does the startup check.
+  Future<void> _checkDevice({bool throttle = false}) async {
+    if (_deviceCheckRunning ||
+        DeviceBindingService.instance.claimInProgress) {
+      return;
+    }
+    if (Supabase.instance.client.auth.currentSession == null) return;
+    final now = DateTime.now();
+    if (throttle &&
+        _lastDeviceCheck != null &&
+        now.difference(_lastDeviceCheck!) < const Duration(seconds: 30)) {
+      return;
+    }
+    _deviceCheckRunning = true;
+    _lastDeviceCheck = now;
+    try {
+      final result = await DeviceBindingService.instance.verify();
+      if (result.ok) return;
+      await DeviceBindingService.instance.signOutForLock(result);
+      navigatorKey.currentState?.pushNamedAndRemoveUntil(
+        AppConstants.routeAuth,
+        (route) => false,
+      );
+    } finally {
+      _deviceCheckRunning = false;
+    }
   }
 
   /// When the user taps the reset link in their email, Supabase opens the app
@@ -116,6 +162,8 @@ class _PatenteQuizAppState extends State<PatenteQuizApp> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _deviceCheckTimer?.cancel();
     _authSubscription?.cancel();
     super.dispose();
   }

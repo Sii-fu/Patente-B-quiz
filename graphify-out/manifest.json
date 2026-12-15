@@ -5,8 +5,8 @@
     "semantic_hash": ""
   },
   ".claude/settings.local.json": {
-    "mtime": 1788025286.6412349,
-    "ast_hash": "c8b07e7755bc2157a2eb922d6417cb01",
+    "mtime": 1788030887.896713,
+    "ast_hash": "feab98ce9a101d577d8062d1fcee228f",
     "semantic_hash": ""
   },
   ".vscode/settings.json": {
@@ -25,8 +25,8 @@
     "semantic_hash": ""
   },
   "android/app/src/main/kotlin/com/deshbanglapatente/patentebquiz/MainActivity.kt": {
-    "mtime": 1779256176.1511524,
-    "ast_hash": "aa9e323896a7e80a10f319eb909d3370",
+    "mtime": 1797332771.2533538,
+    "ast_hash": "46f22b57a4eacfd33c32ef199de36a49",
     "semantic_hash": ""
   },
   "android/build.gradle.kts": {
@@ -110,8 +110,8 @@
     "semantic_hash": ""
   },
   "lib/features/admin/dashboard/admin_dashboard_screen.dart": {
-    "mtime": 1788026777.7471986,
-    "ast_hash": "eccbde9ba350b0a1c3a2d8dfb0baa6f8",
+    "mtime": 1797344685.9123466,
+    "ast_hash": "cf503fd02e7ead070b2f4c70ea6588c1",
     "semantic_hash": ""
   },
   "lib/features/admin/homework/admin_homework_cards_screen.dart": {
@@ -185,8 +185,8 @@
     "semantic_hash": ""
   },
   "lib/features/admin/quizzes/admin_categories_screen.dart": {
-    "mtime": 1785065632.827037,
-    "ast_hash": "57e257d87bf3bfb30e5bbfbb62fa4f76",
+    "mtime": 1797344707.1781702,
+    "ast_hash": "c21c6bc54a1a622cdb3fa67498025298",
     "semantic_hash": ""
   },
   "lib/features/admin/quizzes/admin_questions_screen.dart": {
@@ -195,18 +195,18 @@
     "semantic_hash": ""
   },
   "lib/features/admin/quizzes/admin_subtopics_screen.dart": {
-    "mtime": 1774837651.6351798,
-    "ast_hash": "4995342027b6ac0deb98b19221581f0a",
+    "mtime": 1797340419.4930375,
+    "ast_hash": "87a6ce23a15406e488e211353ff394fb",
     "semantic_hash": ""
   },
   "lib/features/admin/quizzes/admin_topics_screen.dart": {
-    "mtime": 1767251605.5660346,
-    "ast_hash": "f1fcc262c41a3f8d0e93ee2136f3ecaf",
+    "mtime": 1797340419.4920382,
+    "ast_hash": "09cef7988f87267536640d65cf84853f",
     "semantic_hash": ""
   },
   "lib/features/admin/quizzes/quiz_edit_screen.dart": {
-    "mtime": 1787736935.3433466,
-    "ast_hash": "9f6822f248505e87d20afad619cb9bba",
+    "mtime": 1797340419.495038,
+    "ast_hash": "29c853ee5deac574b8b0197829cd9602",
     "semantic_hash": ""
   },
   "lib/features/admin/quizzes/quiz_management_screen.dart": {
@@ -215,8 +215,8 @@
     "semantic_hash": ""
   },
   "lib/features/admin/services/admin_repository.dart": {
-    "mtime": 1788024739.1202817,
-    "ast_hash": "eeaf0fcac2f63c1e2efd45ba4777c39e",
+    "mtime": 1797344992.0916305,
+    "ast_hash": "e1bb78801fc79d9a4bc06cd4713308ab",
     "semantic_hash": ""
   },
   "lib/features/admin/theory/admin_theory_cards_screen.dart": {
@@ -225,13 +225,13 @@
     "semantic_hash": ""
   },
   "lib/features/admin/theory/admin_theory_chapters_screen.dart": {
-    "mtime": 1767255295.5687003,
-    "ast_hash": "722b657308ae67750a860e1044035266",
+    "mtime": 1797340419.4930375,
+    "ast_hash": "07692a12cb64b77a3c729c13f5819281",
     "semantic_hash": ""
   },
   "lib/features/admin/theory/theory_edit_screen.dart": {
-    "mtime": 1776232815.1786003,
-    "ast_hash": "8a53fba60c8e4ddc13c7c40acd381cb1",
+    "mtime": 1797340419.498542,
+    "ast_hash": "0b10f935e2c4f8e2aa49e4253379a178",
     "semantic_hash": ""
   },
   "lib/features/admin/theory/theory_management_screen.dart": {
@@ -240,18 +240,18 @@
     "semantic_hash": ""
   },
   "lib/features/admin/users/user_management_screen.dart": {
-    "mtime": 1788030138.3474023,
-    "ast_hash": "874f19573ed9d0d094a037464d8cfcc3",
+    "mtime": 1797344565.0257263,
+    "ast_hash": "2596c1e9740edf0aa91fdc9cb414624e",
     "semantic_hash": ""
   },
   "lib/features/admin/videos/admin_video_edit_screen.dart": {
-    "mtime": 1784350595.8338766,
-    "ast_hash": "87e1b33322b4006c8f7f4a832d16ddc2",
+    "mtime": 1797340419.4940372,
+    "ast_hash": "b7ad3c43575dbe16ea46b7f2cb04c61b",
     "semantic_hash": ""
   },
   "lib/features/admin/videos/admin_video_management_screen.dart": {
-    "mtime": 1784352204.3536248,
-    "ast_hash": "91ddf735e6693d203c50989fc031a5bd",
+    "mtime": 1797344765.482854,
+    "ast_hash": "f2cee6dd8153f17447406b203bbfd7e1",
     "semantic_hash": ""
   },
   "lib/features/admin/videos/admin_videos_screen.dart": {
@@ -265,8 +265,8 @@
     "semantic_hash": ""
   },
   "lib/features/auth/screens/auth_screen.dart": {
-    "mtime": 1788024856.6492083,
-    "ast_hash": "c04bcbbc8fae30392e8612f607106608",
+    "mtime": 1797332855.1733904,
+    "ast_hash": "ec9a03f670fabed7960506666bd7cc03",
     "semantic_hash": ""
   },
   "lib/features/auth/screens/forgot_password_screen.dart": {
@@ -295,8 +295,8 @@
     "semantic_hash": ""
   },
   "lib/features/auth/screens/splash_screen.dart": {
-    "mtime": 1779203950.9985838,
-    "ast_hash": "419cd3434fb58e31e8c93ccb5b58baba",
+    "mtime": 1797332860.3901536,
+    "ast_hash": "58fb054e55cd1668bc37376bc617b6a2",
     "semantic_hash": ""
   },
   "lib/features/homework/homework_details_screen.dart": {
@@ -365,28 +365,28 @@
     "semantic_hash": ""
   },
   "lib/l10n/app_localizations.dart": {
-    "mtime": 1788030138.6068616,
-    "ast_hash": "0ae8920e7ab8b78810bf8f18d75ce0ad",
+    "mtime": 1797345007.8562896,
+    "ast_hash": "05a05772c3a960fa79a77f1ff767a9d6",
     "semantic_hash": ""
   },
   "lib/l10n/app_localizations_bn.dart": {
-    "mtime": 1788030138.5681443,
-    "ast_hash": "dd6676e5d41773368234a784308a839b",
+    "mtime": 1797345007.8152514,
+    "ast_hash": "98a7fe6068dea088a6278ab67c8d53fe",
     "semantic_hash": ""
   },
   "lib/l10n/app_localizations_en.dart": {
-    "mtime": 1788030138.57694,
-    "ast_hash": "ca6666eeceb6c52537000f11e976c8bc",
+    "mtime": 1797345007.8272624,
+    "ast_hash": "d113e2fa398e8b4ccc7ebe9fad304694",
     "semantic_hash": ""
   },
   "lib/l10n/app_localizations_it.dart": {
-    "mtime": 1788030138.5868404,
-    "ast_hash": "ff42bc7dee7ccbf444090625d74848d0",
+    "mtime": 1797345007.839778,
+    "ast_hash": "be4a81ef8647f6352ebf3967946a7555",
     "semantic_hash": ""
   },
   "lib/main.dart": {
-    "mtime": 1788024843.909698,
-    "ast_hash": "93e86d2deb55fbeae896a9f502e52f4c",
+    "mtime": 1797332878.4611695,
+    "ast_hash": "ef2fa30cd8f2851f2042b3760aa34384",
     "semantic_hash": ""
   },
   "lib/models/category.dart": {
@@ -415,8 +415,8 @@
     "semantic_hash": ""
   },
   "lib/models/question.dart": {
-    "mtime": 1776492007.060576,
-    "ast_hash": "8457fd29810443c129d336ed776fdc21",
+    "mtime": 1788165239.6584475,
+    "ast_hash": "534305446bca02d3dfc45735cc42acb7",
     "semantic_hash": ""
   },
   "lib/models/quiz_session.dart": {
@@ -485,8 +485,8 @@
     "semantic_hash": ""
   },
   "lib/screens/admin/add_quiz_screen.dart": {
-    "mtime": 1787746463.944887,
-    "ast_hash": "9fdc9f96fd876b267972997ab7ec9d2e",
+    "mtime": 1797340419.496037,
+    "ast_hash": "0e01658bbe9137e02c71151be07729d1",
     "semantic_hash": ""
   },
   "lib/screens/dashboard/all_quizzes_screen.dart": {
@@ -620,18 +620,18 @@
     "semantic_hash": ""
   },
   "lib/screens/theory/edit_question_screen.dart": {
-    "mtime": 1787741591.1435995,
-    "ast_hash": "f09d7c9094ffe71b2beeb01d9f8ee6a2",
+    "mtime": 1797340419.4970374,
+    "ast_hash": "4249c6a5b670dabd7ce4fe9f286b9481",
     "semantic_hash": ""
   },
   "lib/screens/theory/edit_theory_card_screen.dart": {
-    "mtime": 1785065720.805091,
-    "ast_hash": "f6b8a9c423020a4bf1d8ba379645c789",
+    "mtime": 1797340419.4995673,
+    "ast_hash": "80094e7baf20111e2e9faa7a85cc60e4",
     "semantic_hash": ""
   },
   "lib/screens/theory/quiz_cards_screen.dart": {
-    "mtime": 1787739164.2687943,
-    "ast_hash": "565989e79c65934fc86163992b49cdfd",
+    "mtime": 1797345041.4872384,
+    "ast_hash": "8c4a22be13597e22b0ac8dfa890b70d7",
     "semantic_hash": ""
   },
   "lib/screens/theory/quiz_chapters_screen.dart": {
@@ -640,8 +640,8 @@
     "semantic_hash": ""
   },
   "lib/screens/theory/quiz_questions_screen.dart": {
-    "mtime": 1787741069.194322,
-    "ast_hash": "8a84446df2c9c9a5a914c5b8a73a67c0",
+    "mtime": 1788165449.2712328,
+    "ast_hash": "d6c21760caaee298e9f03f3802f54728",
     "semantic_hash": ""
   },
   "lib/screens/theory/theory_card_detail_screen.dart": {
@@ -1105,8 +1105,8 @@
     "semantic_hash": ""
   },
   "pubspec.yaml": {
-    "mtime": 1788024746.8882766,
-    "ast_hash": "8003cc13787c63defb99bc47144298fa",
+    "mtime": 1795172376.5654457,
+    "ast_hash": "6a66916d6062c505fdcab257def922d6",
     "semantic_hash": ""
   },
   "web/index.html": {
@@ -1372,6 +1372,66 @@
   "web/icons/Icon-maskable-512.png": {
     "mtime": 1766947856.0656526,
     "ast_hash": "e7bf432c69c3e7b8c7beba3f671cd943",
+    "semantic_hash": ""
+  },
+  "Database/migrations/2026-12-15_single_device_login.sql": {
+    "mtime": 1797332763.5688255,
+    "ast_hash": "a9e90241ae3663fd9f3cc24eadf5b4df",
+    "semantic_hash": ""
+  },
+  "lib/features/admin/users/student_actions.dart": {
+    "mtime": 1797333004.7840788,
+    "ast_hash": "6940a6095a288eeee47bebe4751118fe",
+    "semantic_hash": ""
+  },
+  "lib/features/admin/users/student_record.dart": {
+    "mtime": 1797332975.5665076,
+    "ast_hash": "446cfc8e8b4b1251ad414c230003fae5",
+    "semantic_hash": ""
+  },
+  "lib/features/admin/users/user_detail_screen.dart": {
+    "mtime": 1797333102.2535915,
+    "ast_hash": "caa8aef02b82da849850d3303413d305",
+    "semantic_hash": ""
+  },
+  "lib/screens/admin/reorder_quiz_questions_screen.dart": {
+    "mtime": 1788165599.4342525,
+    "ast_hash": "347dd9df72b14f8a69502864a9846201",
+    "semantic_hash": ""
+  },
+  "lib/services/device_binding_service.dart": {
+    "mtime": 1797332878.4611695,
+    "ast_hash": "2b5c9f0421d00b313ecead303033754c",
+    "semantic_hash": ""
+  },
+  "lib/widgets/device_lock_dialog.dart": {
+    "mtime": 1797332854.8847995,
+    "ast_hash": "4f7acf6d54d47f743abc5f296613b702",
+    "semantic_hash": ""
+  },
+  "lib/services/translation_service.dart": {
+    "mtime": 1797340437.5798795,
+    "ast_hash": "4ba898a1ac8fec3cb99d3ea3891a2ff0",
+    "semantic_hash": ""
+  },
+  "lib/features/admin/quizzes/admin_question_search_screen.dart": {
+    "mtime": 1797344595.716755,
+    "ast_hash": "96beee0a6c1df8c161874cf330bffc42",
+    "semantic_hash": ""
+  },
+  "lib/features/admin/widgets/admin_ui.dart": {
+    "mtime": 1797344560.6936877,
+    "ast_hash": "709e08f685e70ef5890884e489a85bf3",
+    "semantic_hash": ""
+  },
+  "Database/migrations/2026-12-15_admin_create_theory_card.sql": {
+    "mtime": 1797344984.0292964,
+    "ast_hash": "30dbf828ddc19963efce7a6e8141016f",
+    "semantic_hash": ""
+  },
+  "lib/features/admin/theory/new_theory_card_screen.dart": {
+    "mtime": 1797345031.6215534,
+    "ast_hash": "148c4f28fadfb63fc8445836543e844c",
     "semantic_hash": ""
   }
 }

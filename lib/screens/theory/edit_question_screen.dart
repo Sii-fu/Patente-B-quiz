@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../services/translation_service.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -34,9 +35,19 @@ class _EditQuestionScreenState extends State<EditQuestionScreen> {
   late TextEditingController _textItController;
   late TextEditingController _textEnController;
   late TextEditingController _textBnController;
+  late final AutoTranslateGroup _trText = AutoTranslateGroup(
+    italian: _textItController,
+    english: _textEnController,
+    bangla: _textBnController,
+  );
   late TextEditingController _explanationItController;
   late TextEditingController _explanationEnController;
   late TextEditingController _explanationBnController;
+  late final AutoTranslateGroup _trExplanation = AutoTranslateGroup(
+    italian: _explanationItController,
+    english: _explanationEnController,
+    bangla: _explanationBnController,
+  );
   late bool _isTrue;
   bool _isSaving = false;
   bool _isDeleting = false;
@@ -105,6 +116,8 @@ class _EditQuestionScreenState extends State<EditQuestionScreen> {
 
   @override
   void dispose() {
+    _trText.dispose();
+    _trExplanation.dispose();
     _textItController.dispose();
     _textEnController.dispose();
     _textBnController.dispose();
@@ -138,6 +151,9 @@ class _EditQuestionScreenState extends State<EditQuestionScreen> {
   }
 
   Future<void> _saveQuestion() async {
+    await _trText.settle();
+    await _trExplanation.settle();
+    if (!mounted) return;
     if (!_formKey.currentState!.validate()) {
       return;
     }
@@ -399,18 +415,21 @@ class _EditQuestionScreenState extends State<EditQuestionScreen> {
                 return null;
               },
             ),
+            const AutoTranslateSourceHint(),
             const SizedBox(height: 12),
             _buildTextField(
               controller: _textEnController,
               label: 'English',
               maxLines: 3,
             ),
+            AutoTranslateHint(group: _trText, lang: 'en'),
             const SizedBox(height: 12),
             _buildTextField(
               controller: _textBnController,
               label: 'Bangla',
               maxLines: 3,
             ),
+            AutoTranslateHint(group: _trText, lang: 'bn'),
 
             const SizedBox(height: 24),
 
@@ -511,18 +530,21 @@ class _EditQuestionScreenState extends State<EditQuestionScreen> {
               label: 'Italian',
               maxLines: 4,
             ),
+            const AutoTranslateSourceHint(),
             const SizedBox(height: 12),
             _buildTextField(
               controller: _explanationEnController,
               label: 'English',
               maxLines: 4,
             ),
+            AutoTranslateHint(group: _trExplanation, lang: 'en'),
             const SizedBox(height: 12),
             _buildTextField(
               controller: _explanationBnController,
               label: 'Bangla',
               maxLines: 4,
             ),
+            AutoTranslateHint(group: _trExplanation, lang: 'bn'),
 
             const SizedBox(height: 32),
 

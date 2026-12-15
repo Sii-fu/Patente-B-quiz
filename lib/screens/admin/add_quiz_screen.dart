@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import '../../services/translation_service.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../features/admin/services/admin_repository.dart';
@@ -33,9 +34,19 @@ class _AddQuizScreenState extends State<AddQuizScreen> {
   final _textItController = TextEditingController();
   final _textEnController = TextEditingController();
   final _textBnController = TextEditingController();
+  late final AutoTranslateGroup _trText = AutoTranslateGroup(
+    italian: _textItController,
+    english: _textEnController,
+    bangla: _textBnController,
+  );
   final _explanationItController = TextEditingController();
   final _explanationEnController = TextEditingController();
   final _explanationBnController = TextEditingController();
+  late final AutoTranslateGroup _trExplanation = AutoTranslateGroup(
+    italian: _explanationItController,
+    english: _explanationEnController,
+    bangla: _explanationBnController,
+  );
 
   bool _isTrue = true;
   int _difficultyLevel = 1;
@@ -59,6 +70,8 @@ class _AddQuizScreenState extends State<AddQuizScreen> {
 
   @override
   void dispose() {
+    _trText.dispose();
+    _trExplanation.dispose();
     _textItController.dispose();
     _textEnController.dispose();
     _textBnController.dispose();
@@ -103,18 +116,9 @@ class _AddQuizScreenState extends State<AddQuizScreen> {
     // Try a direct match first, then fall back to resolving it via the
     // theory card that links that subtopic id to this chapter.
     int? subtopicId;
-    if (incomingSubtopicId != null) {
-      if (subtopics.any((s) => s['id'] == incomingSubtopicId)) {
-        subtopicId = incomingSubtopicId;
-      } else {
-        final card = await _adminRepo.getTheoryCardBySubtopicId(
-          incomingSubtopicId,
-        );
-        final cardId = card?['id'] as int?;
-        if (cardId != null && subtopics.any((s) => s['id'] == cardId)) {
-          subtopicId = cardId;
-        }
-      }
+    if (incomingSubtopicId != null &&
+        subtopics.any((s) => s['id'] == incomingSubtopicId)) {
+      subtopicId = incomingSubtopicId;
     }
 
     // Likewise, only pre-select the chapter if it exists among the options.
@@ -144,10 +148,13 @@ class _AddQuizScreenState extends State<AddQuizScreen> {
     final options = <Map<String, dynamic>>[];
 
     for (final card in cards) {
-      final subtopicId = card['id'] as int?;
+      // Must be the REAL subtopics.id (questions.subtopic_id is a foreign key
+      // to subtopics.id), not the theory card's own id.
+      final subtopicId = card['subtopic_id'] as int?;
       if (subtopicId == null || !seenSubtopicIds.add(subtopicId)) continue;
       options.add({
         'id': subtopicId,
+        'card_id': card['id'],
         'display_order': card['display_order'],
         'name_it': card['title_it'],
         'name_en': card['title_en'],
@@ -202,6 +209,9 @@ class _AddQuizScreenState extends State<AddQuizScreen> {
   }
 
   Future<void> _saveQuiz() async {
+    await _trText.settle();
+    await _trExplanation.settle();
+    if (!mounted) return;
     if (!_formKey.currentState!.validate()) return;
 
     if (_selectedSubtopicId == null) {
@@ -322,7 +332,8 @@ class _AddQuizScreenState extends State<AddQuizScreen> {
   }
 
   String _subtopicLabel(Map<String, dynamic> subtopic) {
-    final order = subtopic['id'] % 100;
+    final cardId = subtopic['card_id'] as int? ?? subtopic['id'] as int;
+    final order = cardId % 100;
     final name =
         subtopic['name_it']?.toString() ??
         subtopic['name_en']?.toString() ??
@@ -471,18 +482,21 @@ class _AddQuizScreenState extends State<AddQuizScreen> {
                       return null;
                     },
                   ),
+                  const AutoTranslateSourceHint(),
                   const SizedBox(height: 12),
                   _buildTextField(
                     controller: _textEnController,
                     label: 'English',
                     maxLines: 3,
                   ),
+                  AutoTranslateHint(group: _trText, lang: 'en'),
                   const SizedBox(height: 12),
                   _buildTextField(
                     controller: _textBnController,
                     label: 'Bangla',
                     maxLines: 3,
                   ),
+                  AutoTranslateHint(group: _trText, lang: 'bn'),
 
                   const SizedBox(height: 24),
                   _buildSectionHeader('Correct Answer', theme),
@@ -576,18 +590,21 @@ class _AddQuizScreenState extends State<AddQuizScreen> {
                     label: 'Italian',
                     maxLines: 4,
                   ),
+                  const AutoTranslateSourceHint(),
                   const SizedBox(height: 12),
                   _buildTextField(
                     controller: _explanationEnController,
                     label: 'English',
                     maxLines: 4,
                   ),
+                  AutoTranslateHint(group: _trExplanation, lang: 'en'),
                   const SizedBox(height: 12),
                   _buildTextField(
                     controller: _explanationBnController,
                     label: 'Bangla',
                     maxLines: 4,
                   ),
+                  AutoTranslateHint(group: _trExplanation, lang: 'bn'),
 
                   const SizedBox(height: 8),
                   Text(

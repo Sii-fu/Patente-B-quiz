@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../services/translation_service.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:just_audio/just_audio.dart';
@@ -34,9 +35,19 @@ class _EditTheoryCardScreenState extends State<EditTheoryCardScreen> {
   late TextEditingController _titleItController;
   late TextEditingController _titleEnController;
   late TextEditingController _titleBnController;
+  late final AutoTranslateGroup _trTitle = AutoTranslateGroup(
+    italian: _titleItController,
+    english: _titleEnController,
+    bangla: _titleBnController,
+  );
   late TextEditingController _textItController;
   late TextEditingController _textEnController;
   late TextEditingController _textBnController;
+  late final AutoTranslateGroup _trText = AutoTranslateGroup(
+    italian: _textItController,
+    english: _textEnController,
+    bangla: _textBnController,
+  );
   late TextEditingController _displayOrderController;
 
   bool _isSaving = false;
@@ -94,6 +105,8 @@ class _EditTheoryCardScreenState extends State<EditTheoryCardScreen> {
 
   @override
   void dispose() {
+    _trTitle.dispose();
+    _trText.dispose();
     _titleItController.dispose();
     _titleEnController.dispose();
     _titleBnController.dispose();
@@ -128,6 +141,9 @@ class _EditTheoryCardScreenState extends State<EditTheoryCardScreen> {
   }
 
   Future<void> _saveCard() async {
+    await _trTitle.settle();
+    await _trText.settle();
+    if (!mounted) return;
     if (!_formKey.currentState!.validate()) return;
 
     if (_textItController.text.trim().isEmpty) {
@@ -484,6 +500,7 @@ class _EditTheoryCardScreenState extends State<EditTheoryCardScreen> {
                 border: OutlineInputBorder(),
               ),
             ),
+            const AutoTranslateSourceHint(),
             const SizedBox(height: 12),
             TextField(
               controller: _titleEnController,
@@ -492,6 +509,7 @@ class _EditTheoryCardScreenState extends State<EditTheoryCardScreen> {
                 border: OutlineInputBorder(),
               ),
             ),
+            AutoTranslateHint(group: _trTitle, lang: 'en'),
             const SizedBox(height: 12),
             TextField(
               controller: _titleBnController,
@@ -500,6 +518,7 @@ class _EditTheoryCardScreenState extends State<EditTheoryCardScreen> {
                 border: OutlineInputBorder(),
               ),
             ),
+            AutoTranslateHint(group: _trTitle, lang: 'bn'),
           ],
         ),
       ),
@@ -542,6 +561,7 @@ class _EditTheoryCardScreenState extends State<EditTheoryCardScreen> {
                 return null;
               },
             ),
+            const AutoTranslateSourceHint(),
             const SizedBox(height: 12),
             TextField(
               controller: _textEnController,
@@ -552,6 +572,7 @@ class _EditTheoryCardScreenState extends State<EditTheoryCardScreen> {
               ),
               maxLines: 5,
             ),
+            AutoTranslateHint(group: _trText, lang: 'en'),
             const SizedBox(height: 12),
             TextField(
               controller: _textBnController,
@@ -562,6 +583,7 @@ class _EditTheoryCardScreenState extends State<EditTheoryCardScreen> {
               ),
               maxLines: 5,
             ),
+            AutoTranslateHint(group: _trText, lang: 'bn'),
           ],
         ),
       ),

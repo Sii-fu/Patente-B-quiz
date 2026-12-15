@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../l10n/app_localizations.dart';
 import '../services/admin_repository.dart';
+import '../../../services/translation_service.dart';
 import 'admin_questions_screen.dart';
 
 /// Admin Subtopics Screen
@@ -107,6 +108,12 @@ class _AdminSubtopicsScreenState extends State<AdminSubtopicsScreen> {
       text: (subtopic?['display_order'] ?? 0).toString(),
     );
 
+    final translator = AutoTranslateGroup(
+      italian: nameItController,
+      english: nameEnController,
+      bangla: nameBnController,
+    );
+
     final result = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -122,6 +129,7 @@ class _AdminSubtopicsScreenState extends State<AdminSubtopicsScreen> {
                   border: const OutlineInputBorder(),
                 ),
               ),
+              const AutoTranslateSourceHint(),
               const SizedBox(height: 12),
               TextField(
                 controller: nameEnController,
@@ -130,6 +138,7 @@ class _AdminSubtopicsScreenState extends State<AdminSubtopicsScreen> {
                   border: const OutlineInputBorder(),
                 ),
               ),
+              AutoTranslateHint(group: translator, lang: 'en'),
               const SizedBox(height: 12),
               TextField(
                 controller: nameBnController,
@@ -138,6 +147,7 @@ class _AdminSubtopicsScreenState extends State<AdminSubtopicsScreen> {
                   border: const OutlineInputBorder(),
                 ),
               ),
+              AutoTranslateHint(group: translator, lang: 'bn'),
               const SizedBox(height: 12),
               TextField(
                 controller: imageController,
@@ -165,6 +175,8 @@ class _AdminSubtopicsScreenState extends State<AdminSubtopicsScreen> {
           ),
           FilledButton(
             onPressed: () async {
+              await translator.settle();
+              if (!context.mounted) return;
               if (nameItController.text.isEmpty) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text(l10n.adminFieldRequired)),
@@ -191,6 +203,7 @@ class _AdminSubtopicsScreenState extends State<AdminSubtopicsScreen> {
         ],
       ),
     );
+    translator.dispose();
 
     if (result == true) {
       _loadSubtopics();

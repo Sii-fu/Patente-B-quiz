@@ -1539,7 +1539,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminFilterByChapter => 'Filter by Chapter';
 
   @override
-  String get adminClearFilters => 'Clear All';
+  String get adminClearFilters => 'Clear filters';
 
   @override
   String get adminApplyFilters => 'Apply Filters';
@@ -2057,7 +2057,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminAccessLifetime => 'Lifetime access';
 
   @override
-  String get adminAccessUpdated => 'Access period updated';
+  String get adminAccessUpdated => 'Access updated';
 
   @override
   String get accessExpiredTitle => 'Access Expired';
@@ -2115,4 +2115,351 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminExtendAccess => 'Extend Access';
+
+  @override
+  String get deviceLockedTitle => 'Account in use on another phone';
+
+  @override
+  String deviceLockedMessage(String device) {
+    return 'This account is already linked to $device. One account can be used on one phone only. To move it to this phone, contact the admin.';
+  }
+
+  @override
+  String get deviceLockedMessageGeneric =>
+      'This account is already linked to another phone. One account can be used on one phone only. To move it to this phone, contact the admin.';
+
+  @override
+  String get deviceReloginTitle => 'Please log in again';
+
+  @override
+  String get deviceReloginMessage =>
+      'For security, log in again on this phone to continue.';
+
+  @override
+  String get deviceDialogOk => 'OK';
+
+  @override
+  String get adminStudents => 'Students';
+
+  @override
+  String get adminApprove => 'Approve';
+
+  @override
+  String get adminRenew => 'Renew';
+
+  @override
+  String get adminFilterExpiring => 'Expiring soon';
+
+  @override
+  String get adminSortBy => 'Sort';
+
+  @override
+  String get adminSortAttention => 'Needs attention first';
+
+  @override
+  String get adminSortNewest => 'Newest first';
+
+  @override
+  String get adminSortName => 'Name (A–Z)';
+
+  @override
+  String get adminSortExpiry => 'Expiry date';
+
+  @override
+  String adminPendingBanner(int count) {
+    return '$count waiting for approval';
+  }
+
+  @override
+  String get adminReview => 'Review';
+
+  @override
+  String get adminJoinedToday => 'Joined today';
+
+  @override
+  String adminJoinedDaysAgo(int days) {
+    return 'Joined $days days ago';
+  }
+
+  @override
+  String adminExpiredDaysAgo(int days) {
+    return 'Expired $days days ago';
+  }
+
+  @override
+  String adminExpiresInDays(int days) {
+    return 'Expires in $days days';
+  }
+
+  @override
+  String get adminDuration1Month => '1 month';
+
+  @override
+  String get adminPickExactDate => 'Pick an exact date';
+
+  @override
+  String get adminAccessSection => 'Access';
+
+  @override
+  String get adminDeviceSection => 'Linked phone';
+
+  @override
+  String get adminDeviceNone => 'No phone linked yet';
+
+  @override
+  String get adminDeviceNoneHint =>
+      'The account links to the first phone that logs in.';
+
+  @override
+  String get adminDeviceLinkedSince => 'Linked since';
+
+  @override
+  String get adminDeviceLastActive => 'Last active';
+
+  @override
+  String adminDeviceBlocked(int count) {
+    return '$count blocked logins from other phones';
+  }
+
+  @override
+  String get adminDeviceLastBlocked => 'Last attempt';
+
+  @override
+  String get adminDeviceSharingHint => 'Tried to log in on another phone';
+
+  @override
+  String get adminResetDevice => 'Reset phone';
+
+  @override
+  String get adminResetDeviceTitle => 'Reset linked phone?';
+
+  @override
+  String adminResetDeviceMessage(String name) {
+    return '$name will be signed out on the current phone. The next phone that logs in becomes the linked one.';
+  }
+
+  @override
+  String get adminDeviceResetDone =>
+      'Phone reset. The student can log in on a new phone.';
+
+  @override
+  String get adminDeviceResetFailed => 'Could not reset the phone. Try again.';
+
+  @override
+  String get adminCall => 'Call';
+
+  @override
+  String get adminWhatsApp => 'WhatsApp';
+
+  @override
+  String get adminCopy => 'Copy';
+
+  @override
+  String get adminCopied => 'Copied';
+
+  @override
+  String get adminCouldNotOpen => 'Could not open the app';
+
+  @override
+  String get adminNoStudentsInFilter => 'No students in this list right now.';
+
+  @override
+  String get adminLoadUsersError =>
+      'Could not load students. Check the connection and try again.';
+
+  @override
+  String get adminUserId => 'User ID';
+
+  @override
+  String get adminContact => 'Contact';
+
+  @override
+  String get adminNever => 'Never';
+
+  @override
+  String get adminAccessUntilLabel => 'Access until';
+
+  @override
+  String get adminRevokeAccess => 'Revoke access';
+
+  @override
+  String get adminPendingHint =>
+      'This student signed up and is waiting for you to approve the course.';
+
+  @override
+  String get autoTranslateItalianHint =>
+      'Type in Italian. English and Bangla fill in automatically.';
+
+  @override
+  String get autoTranslateTranslating => 'Translating from Italian…';
+
+  @override
+  String get autoTranslateDone => 'Auto-translated. Edit it if needed.';
+
+  @override
+  String get autoTranslateEdited => 'Your text. It won\'t be overwritten.';
+
+  @override
+  String get autoTranslateFailed =>
+      'Couldn\'t translate. Check the connection.';
+
+  @override
+  String get autoTranslateEmpty => 'Fills in when you type the Italian text.';
+
+  @override
+  String get autoTranslateAgain => 'Translate again';
+
+  @override
+  String get autoTranslateRetry => 'Retry';
+
+  @override
+  String get autoTranslateNow => 'Translate';
+
+  @override
+  String adminGreeting(String name) {
+    return 'Hello, $name';
+  }
+
+  @override
+  String get adminNeedsAttention => 'Needs attention';
+
+  @override
+  String get adminAllClear =>
+      'All caught up. Nothing needs your attention right now.';
+
+  @override
+  String get adminAttentionPending => 'Waiting for approval';
+
+  @override
+  String get adminAttentionExpiring => 'Access ends within 14 days';
+
+  @override
+  String get adminAttentionSharing => 'Tried to log in on another phone';
+
+  @override
+  String get adminAttentionNoEnglish => 'Questions without English text';
+
+  @override
+  String get adminAttentionNoBangla => 'Questions without Bangla text';
+
+  @override
+  String get adminContentOverview => 'Content in the app';
+
+  @override
+  String get adminStatChapters => 'Chapters';
+
+  @override
+  String get adminStatCards => 'Theory cards';
+
+  @override
+  String get adminStatQuestions => 'Questions';
+
+  @override
+  String get adminStatVideos => 'Videos';
+
+  @override
+  String get adminStatStudents => 'Students';
+
+  @override
+  String get adminFindQuestion => 'Find a question';
+
+  @override
+  String get adminFindQuestionHint => 'Words from the question, or its ID';
+
+  @override
+  String get adminFindQuestionIntro =>
+      'Search all questions in every chapter. Type at least 2 letters, or a question ID.';
+
+  @override
+  String get adminSearchNoResults => 'No questions found';
+
+  @override
+  String get adminSearchNoResultsHint => 'Try fewer or different words.';
+
+  @override
+  String adminShowingFirst(int count) {
+    return 'Showing the first $count. Type more words to narrow down.';
+  }
+
+  @override
+  String get adminFilterNoEnglish => 'No English';
+
+  @override
+  String get adminFilterNoBangla => 'No Bangla';
+
+  @override
+  String get adminManage => 'Manage';
+
+  @override
+  String get adminQuizTheoryTitle => 'Quizzes & theory';
+
+  @override
+  String get adminQuizTheoryDesc =>
+      'Chapters, theory cards and their questions';
+
+  @override
+  String get adminHomework => 'Homework';
+
+  @override
+  String get adminHomeworkDesc => 'Question sets assigned to students';
+
+  @override
+  String get adminStudentsDesc => 'Approve, renew access, reset phones';
+
+  @override
+  String get adminVideosDesc => 'Recorded and live classes';
+
+  @override
+  String get adminLoadFailed =>
+      'Couldn\'t load. Check your internet and try again.';
+
+  @override
+  String adminCardsAndQuestions(int cards, int questions) {
+    return '$cards theory cards · $questions questions';
+  }
+
+  @override
+  String get adminSearchChapters => 'Search chapters';
+
+  @override
+  String get adminNoMatches => 'Nothing matches your search';
+
+  @override
+  String adminChapterNumber(int number) {
+    return 'Chapter $number';
+  }
+
+  @override
+  String get adminNotLinked => 'Not linked to a card';
+
+  @override
+  String get adminDeleteForever => 'Delete';
+
+  @override
+  String get adminCannotUndo => 'This can\'t be undone.';
+
+  @override
+  String get adminNewCardIntro =>
+      'Write the card in Italian. English and Bangla fill in automatically and you can change them. You can add a picture or audio afterwards with the card\'s edit button.';
+
+  @override
+  String get adminCreateCard => 'Create card';
+
+  @override
+  String adminCardCreated(int number) {
+    return 'Card $number created';
+  }
+
+  @override
+  String get adminAddQuestionsNow => 'Add questions';
+
+  @override
+  String get adminCreateCardFailed =>
+      'Couldn\'t create the card. Check your internet. If it keeps failing, the database update for new cards may not be installed yet.';
+
+  @override
+  String get adminContentSection => 'Content';
+
+  @override
+  String get adminTitleSection => 'Title';
 }

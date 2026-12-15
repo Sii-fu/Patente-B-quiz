@@ -4,7 +4,6 @@
   "splashPreparing": "Preparing for the exam",
   "splashSelectLanguage": "Select Language",
   "splashContinue": "Continue",
-  
   "setupWelcome": "Welcome!",
   "setupSubtitle": "Configure your profile to get started",
   "setupLicenseType": "License Type",
@@ -14,7 +13,6 @@
   "setupContinue": "Continue",
   "setupInfoText": "You can change these settings later",
   "setupErrorSaving": "Error saving settings",
-  
   "authWelcomeBack": "Welcome Back!",
   "authCreateAccount": "Create Account",
   "authSubtitleLogin": "Login to continue your journey",
@@ -36,7 +34,6 @@
   "authErrorPasswordShort": "Password must be at least 6 characters",
   "authErrorFacebook": "Facebook Sign-In error",
   "authSignupSuccess": "Registration complete! Check your email to verify your account.",
-
   "forgotPasswordTitle": "Forgot Password?",
   "forgotPasswordSubtitle": "Enter your email address and we will send you instructions to reset your password.",
   "forgotPasswordLink": "Forgot password?",
@@ -52,7 +49,6 @@
   "confirmPasswordLabel": "Confirm New Password",
   "passwordsDoNotMatch": "Passwords do not match",
   "passwordResetSuccess": "Password updated successfully! Please log in with your new password.",
-
   "signupTitle": "Create Account",
   "signupHeaderTitle": "Join Us!",
   "signupHeaderSubtitle": "Create your account to start learning",
@@ -82,7 +78,6 @@
   "signupErrorConfirmPasswordRequired": "Please confirm your password",
   "signupErrorPasswordsDoNotMatch": "Passwords do not match",
   "signupErrorPasswordNeedsNumber": "Password must contain at least one number",
-  
   "homeTitle": "Driving License Quiz",
   "homeLogout": "Logout",
   "homeGuestMode": "Home - Guest Mode",
@@ -92,22 +87,18 @@
   "homeOnboardingComplete": "Onboarding completed successfully!",
   "homeOnboardingInfo": "This is the Home placeholder screen. Quiz features will be implemented in the next phases.",
   "homeGuestWarning": "You are using guest mode. Your progress will not be saved.",
-  
   "offlineDownloadTitle": "Download for Offline Use",
   "offlineDownloadSubtitle": "Download all questions and study offline",
   "offlineDownloading": "Downloading Content...",
   "offlineReady": "Offline Mode Ready",
   "offlineDescription": "All content is available offline",
   "offlineUpdate": "Update",
-  
   "languageEnglish": "English",
   "languageItalian": "Italiano",
   "languageBangla": "বাংলা",
-  
   "licenseB": "License B",
   "licenseA": "License A",
   "licenseAM": "License AM",
-  
   "dashboardTitle": "Dashboard",
   "dashboardReadiness": "Readiness",
   "dashboardExamMode": "Exam Simulation",
@@ -152,7 +143,6 @@
   "dashboardNotifications": "Notifications",
   "dashboardComingSoon": "Coming Soon",
   "dashboardNew": "NEW",
-  
   "quickPracticeTitle": "Quick Practice",
   "quickPracticeHeaderTitle": "Quick Practice",
   "quickPracticeHeaderSubtitle": "Select a topic and start practicing instantly",
@@ -163,7 +153,6 @@
   "quickPracticeInfoText": "Questions are randomly selected from the chosen topic. Answers are shown immediately after each question.",
   "quickPracticeStartButton": "START PRACTICE",
   "quickPracticeSelectTopicError": "Please select a topic first",
-  
   "videoTitle": "VIDEO TUTORIALS",
   "videoLoadingTitle": "Loading video library...",
   "videoLoadingSubtitle": "Preparing video tutorials",
@@ -172,23 +161,19 @@
   "videoHeaderSubtitle": "72 video tutorials across 8 categories",
   "videoCategoriesTitle": "Video Categories",
   "videoOpeningCategory": "Opening {categoryName} videos...",
-  
   "examModeTitle": "Exam Simulation",
   "examModeDescription": "Take a full practice exam under real exam conditions. 30 random questions, 20 minutes time limit. Maximum 4 errors allowed to pass.",
   "examModeStart": "Start Exam",
   "examModeComingSoon": "Coming Soon",
-  
   "topicModeTitle": "Quiz by Topic",
   "topicModeDescription": "Choose a specific topic to study. Practice questions from the 25 official chapters of the Italian driving license exam.",
   "topicModeSelectTopic": "Select Topic",
   "topicModeComingSoon": "Coming Soon",
-  
   "reviewErrorsTitle": "Review Errors",
   "reviewErrorsDescription": "Review all the questions you answered incorrectly. Focus on your weak areas and improve your score.",
   "reviewErrorsStart": "Start Review",
   "reviewErrorsNoErrors": "No errors to review yet. Take a quiz first!",
   "reviewErrorsComingSoon": "Coming Soon",
-  
   "profileTitle": "Profile",
   "profileFullName": "Full Name",
   "profileFullNameHint": "Enter your full name",
@@ -214,7 +199,6 @@
   "profileAverageScore": "Average Score",
   "profileXP": "Experience Points",
   "profileLevel": "Level",
-  
   "quizTitle": "Quiz",
   "quizQuestion": "Question",
   "quizOf": "of",
@@ -257,7 +241,6 @@
   "quizAudioNotAvailable": "Audio not available",
   "quizQuestionImage": "Question Image",
   "quizFinish": "Finish",
-  
   "resultTitle": "Quiz Results",
   "resultPromoted": "PROMOTED",
   "resultRejected": "REJECTED",
@@ -280,7 +263,6 @@
   "resultSaveError": "Failed to save results",
   "resultQuestion": "Question",
   "resultNoExplanation": "No explanation available",
-  
   "resultExcellent": "EXCELLENT!",
   "resultGreat": "GREAT!",
   "resultGood": "GOOD!",
@@ -294,8 +276,7 @@
   "resultExit": "EXIT",
   "resultHome": "HOME",
   "resultNewQuiz": "NEW QUIZ",
-  "resultReview": "Quiz Review",
-  
+  "resultReview": "Review Quiz",
   "customQuizTitle": "Custom Quiz",
   "customQuizCorrectAnswer": "Correct Answer!",
   "customQuizIncorrectAnswer": "Incorrect Answer",
@@ -304,7 +285,6 @@
   "customQuizNextQuestion": "Next Question",
   "customQuizContinue": "Continue",
   "customQuizNoExplanation": "No explanation available for this question",
-  
   "allQuizzesTitle": "All Quizzes",
   "categoriesTitle": "Categories",
   "categoriesSubtitle": "Select a category to explore topics",
@@ -334,7 +314,6 @@
   "clearSearch": "Clear search",
   "explanation": "Explanation",
   "questionImage": "Question Image",
-  
   "examModeQuizTitle": "Driving License Quiz B -\nComplete Theory",
   "examModeReadyMessage": "Ready to test yourself?",
   "examModeQuestions": "30 Questions",
@@ -343,7 +322,6 @@
   "examModeMinCorrect": "Min. 27 Correct Answers",
   "examModeSimulation": "Official exam simulation.",
   "examModeStartButton": "START QUIZ",
-  
   "topicModeSelectTopics": "Select Topics",
   "topicModeSelectAll": "All",
   "topicModeDone": "Done",
@@ -359,7 +337,6 @@
   "topicModeMinutes": "minutes",
   "topicModeImmediateFeedback": "Immediate Feedback",
   "topicModeImmediateFeedbackDesc": "See correct/incorrect answer after each question",
-  
   "reviewErrorsSession": "Session",
   "reviewErrorsSessions": "Sessions",
   "reviewErrorsTotalCorrect": "Total Correct",
@@ -367,8 +344,6 @@
   "reviewErrorsSessionNumber": "Session #",
   "reviewErrorsErrors": "Errors",
   "reviewErrorsViewDetails": "View Details",
-  
-  "resultReview": "Review Quiz",
   "resultReviewShowAll": "Show All",
   "resultReviewShowErrors": "Errors Only",
   "resultReviewQuestion": "Question",
@@ -378,7 +353,6 @@
   "resultReviewCorrectAnswer": "Correct Answer",
   "resultReviewTryAgain": "TRY AGAIN",
   "resultReviewBackToHome": "BACK TO HOME",
-  
   "videoLibraryTitle": "Video Library",
   "videoLoading": "Loading videos...",
   "videoRefresh": "Refresh",
@@ -397,11 +371,9 @@
   "liveClassesTitle": "Live Classes",
   "liveClassesEmpty": "No live classes available yet",
   "liveClassesDateLabel": "Class Date",
-  
   "profileOfflineMode": "Offline Mode - Profile data may be outdated. Dark mode and language changes work normally.",
   "profileOfflineError": "Cannot save profile changes while offline. Changes to dark mode and language are saved locally.",
   "profileOfflineSettingsNote": "Dark mode and language changes work offline and are saved on your device.",
-  
   "settingsTitle": "Settings",
   "settingsAppearance": "Appearance",
   "settingsLanguage": "Language",
@@ -445,11 +417,9 @@
   "settingsCancel": "Cancel",
   "settingsConfirm": "Confirm",
   "settingsSave": "Save",
-  
   "noInternetTitle": "No Internet Connection",
   "noInternetDescription": "This app requires an internet connection to work. Please check your connection and try again.",
   "retry": "Try Again",
-  
   "adminSecurityCheck": "Admin Security Check",
   "adminEnterPin": "Enter your 6-digit PIN",
   "adminInvalidPin": "Invalid PIN. Please try again.",
@@ -457,7 +427,7 @@
   "adminQuizzes": "Quizzes",
   "adminTheory": "Theory",
   "adminProfile": "Profile",
-  "adminRole": "Administrator",
+  "adminRole": "Role",
   "adminMemberSince": "Member Since",
   "adminQuickStats": "Quick Statistics",
   "adminUserManagement": "User Management",
@@ -526,12 +496,11 @@
   "adminFilterByTopic": "Filter by Topic",
   "adminFilterBySubtopic": "Filter by Subtopic",
   "adminFilterByChapter": "Filter by Chapter",
-  "adminClearFilters": "Clear All",
+  "adminClearFilters": "Clear filters",
   "adminApplyFilters": "Apply Filters",
   "adminVerificationStatus": "Verification Status",
   "adminAccountInfo": "Account Information",
   "adminEmail": "Email",
-  "adminRole": "Role",
   "adminLicenseType": "License Type",
   "adminJoinedDate": "Joined Date",
   "adminProgressStats": "Progress Statistics",
@@ -543,7 +512,6 @@
   "adminLastStudy": "Last Study Date",
   "adminSystemInfo": "System Information",
   "adminLastUpdated": "Last Updated",
-  
   "adminDashboardTitle": "Admin Dashboard",
   "adminDashboardSubtitle": "Manage all app content",
   "adminUserManagementDesc": "Manage users and verification",
@@ -602,7 +570,6 @@
   "adminThumbnailHelper": "Leave empty to use YouTube thumbnail",
   "adminVideoDeleted": "Video deleted successfully",
   "adminVideoManagement": "Video Management",
-  "adminFilterAll": "All",
   "adminFilterLiveOnly": "Live Classes Only",
   "adminFilterChapterOnly": "Chapter Classes Only",
   "adminSortByDate": "Latest",
@@ -611,7 +578,9 @@
   "adminTagChapter": "CHAPTER {number}",
   "@adminTagChapter": {
     "placeholders": {
-      "number": { "type": "int" }
+      "number": {
+        "type": "int"
+      }
     }
   },
   "adminLiveClass": "Live Class",
@@ -632,37 +601,30 @@
       }
     }
   },
-  
   "theoryCardListTitle": "Theory Cards",
   "theoryCardListEmpty": "No theory cards available",
   "theoryCardListErrorLoading": "Error loading theory cards",
   "theoryCardListRetry": "Retry",
-  
   "theoryCardDetailTitle": "Theory Card",
   "theoryCardDetailChapter": "Chapter",
   "theoryCardDetailViewQuizzes": "View Related Quizzes",
-  
   "theoryCardQuizTitle": "Quiz",
   "theoryCardQuizResults": "Results",
   "theoryCardQuizEmpty": "No quiz questions available for this theory card",
   "theoryCardQuizErrorLoading": "Error loading quiz questions",
-  
   "ttsInstallTitle": "Install Text-to-Speech",
   "ttsLanguageNotInstalled": "Language not installed:",
   "ttsInstallPrompt": "Would you like to install text-to-speech now?",
   "ttsLater": "Later",
   "ttsInstall": "Install",
-  
   "quizResultsPassed": "Passed!",
   "quizResultsFailed": "Failed",
   "quizResultsCorrect": "Correct",
   "quizResultsErrors": "Errors",
   "quizResultsReviewTitle": "Review Questions",
   "quizQuestionNumber": "Question",
-  "quizCorrectAnswer": "Correct Answer",
   "quizYourAnswer": "Your Answer",
   "quizResultsBackToTheory": "Back to Theory",
-
   "vocabTitle": "Dictionary",
   "vocabWords": "words",
   "vocabSearchHint": "Search words...",
@@ -707,7 +669,6 @@
   "homeworkBackToList": "Back to Homework",
   "homeworkReviewAnswers": "Review Answers",
   "homeworkRank": "Rank",
-
   "adminSelectCourseDuration": "Select Course Duration",
   "adminSelectCourseDurationSubtitle": "How long should this student have access?",
   "adminDuration3Months": "3 Months",
@@ -718,25 +679,226 @@
   "adminAccessExpires": "Expires",
   "adminAccessExpired": "Expired",
   "adminAccessLifetime": "Lifetime access",
-  "adminAccessUpdated": "Access period updated",
+  "adminAccessUpdated": "Access updated",
   "accessExpiredTitle": "Access Expired",
   "accessExpiredMessage": "Your driving course access period has ended. All your study data and quiz history are saved!",
   "accessExpiredContact": "Please contact your instructor at Desh Bangla Patente to extend your subscription.",
   "accessExpiredOn": "Access ended on",
-
   "adminFilterActive": "Active",
   "adminFilterExpired": "Expired",
   "adminFilterRevoked": "Revoked",
   "adminAccessRevoked": "Access revoked",
   "adminDaysLeft": "{days} days left",
-  "@adminDaysLeft": {"placeholders": {"days": {"type": "int"}}},
+  "@adminDaysLeft": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "adminExpiresToday": "Expires today",
   "adminRevokeConfirmTitle": "Revoke access?",
   "adminRevokeConfirmMessage": "{name} will be locked out immediately. Their study data and quiz history are kept.",
-  "@adminRevokeConfirmMessage": {"placeholders": {"name": {"type": "String"}}},
+  "@adminRevokeConfirmMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "adminRevoke": "Revoke",
   "adminCurrentlyExpires": "Currently expires",
   "adminAlreadyExpired": "Already expired",
   "adminNewExpiry": "New expiry",
-  "adminExtendAccess": "Extend Access"
+  "adminExtendAccess": "Extend Access",
+  "deviceLockedTitle": "Account in use on another phone",
+  "deviceLockedMessage": "This account is already linked to {device}. One account can be used on one phone only. To move it to this phone, contact the admin.",
+  "@deviceLockedMessage": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "deviceLockedMessageGeneric": "This account is already linked to another phone. One account can be used on one phone only. To move it to this phone, contact the admin.",
+  "deviceReloginTitle": "Please log in again",
+  "deviceReloginMessage": "For security, log in again on this phone to continue.",
+  "deviceDialogOk": "OK",
+  "adminStudents": "Students",
+  "adminApprove": "Approve",
+  "adminRenew": "Renew",
+  "adminFilterExpiring": "Expiring soon",
+  "adminSortBy": "Sort",
+  "adminSortAttention": "Needs attention first",
+  "adminSortNewest": "Newest first",
+  "adminSortName": "Name (A–Z)",
+  "adminSortExpiry": "Expiry date",
+  "adminPendingBanner": "{count} waiting for approval",
+  "@adminPendingBanner": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminReview": "Review",
+  "adminJoinedToday": "Joined today",
+  "adminJoinedDaysAgo": "Joined {days} days ago",
+  "@adminJoinedDaysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "adminExpiredDaysAgo": "Expired {days} days ago",
+  "@adminExpiredDaysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "adminExpiresInDays": "Expires in {days} days",
+  "@adminExpiresInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "adminDuration1Month": "1 month",
+  "adminPickExactDate": "Pick an exact date",
+  "adminAccessSection": "Access",
+  "adminDeviceSection": "Linked phone",
+  "adminDeviceNone": "No phone linked yet",
+  "adminDeviceNoneHint": "The account links to the first phone that logs in.",
+  "adminDeviceLinkedSince": "Linked since",
+  "adminDeviceLastActive": "Last active",
+  "adminDeviceBlocked": "{count} blocked logins from other phones",
+  "@adminDeviceBlocked": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminDeviceLastBlocked": "Last attempt",
+  "adminDeviceSharingHint": "Tried to log in on another phone",
+  "adminResetDevice": "Reset phone",
+  "adminResetDeviceTitle": "Reset linked phone?",
+  "adminResetDeviceMessage": "{name} will be signed out on the current phone. The next phone that logs in becomes the linked one.",
+  "@adminResetDeviceMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminDeviceResetDone": "Phone reset. The student can log in on a new phone.",
+  "adminDeviceResetFailed": "Could not reset the phone. Try again.",
+  "adminCall": "Call",
+  "adminWhatsApp": "WhatsApp",
+  "adminCopy": "Copy",
+  "adminCopied": "Copied",
+  "adminCouldNotOpen": "Could not open the app",
+  "adminNoStudentsInFilter": "No students in this list right now.",
+  "adminLoadUsersError": "Could not load students. Check the connection and try again.",
+  "adminUserId": "User ID",
+  "adminContact": "Contact",
+  "adminNever": "Never",
+  "adminAccessUntilLabel": "Access until",
+  "adminRevokeAccess": "Revoke access",
+  "adminPendingHint": "This student signed up and is waiting for you to approve the course.",
+  "autoTranslateItalianHint": "Type in Italian. English and Bangla fill in automatically.",
+  "autoTranslateTranslating": "Translating from Italian…",
+  "autoTranslateDone": "Auto-translated. Edit it if needed.",
+  "autoTranslateEdited": "Your text. It won't be overwritten.",
+  "autoTranslateFailed": "Couldn't translate. Check the connection.",
+  "autoTranslateEmpty": "Fills in when you type the Italian text.",
+  "autoTranslateAgain": "Translate again",
+  "autoTranslateRetry": "Retry",
+  "autoTranslateNow": "Translate",
+  "adminGreeting": "Hello, {name}",
+  "@adminGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminNeedsAttention": "Needs attention",
+  "adminAllClear": "All caught up. Nothing needs your attention right now.",
+  "adminAttentionPending": "Waiting for approval",
+  "adminAttentionExpiring": "Access ends within 14 days",
+  "adminAttentionSharing": "Tried to log in on another phone",
+  "adminAttentionNoEnglish": "Questions without English text",
+  "adminAttentionNoBangla": "Questions without Bangla text",
+  "adminContentOverview": "Content in the app",
+  "adminStatChapters": "Chapters",
+  "adminStatCards": "Theory cards",
+  "adminStatQuestions": "Questions",
+  "adminStatVideos": "Videos",
+  "adminStatStudents": "Students",
+  "adminFindQuestion": "Find a question",
+  "adminFindQuestionHint": "Words from the question, or its ID",
+  "adminFindQuestionIntro": "Search all questions in every chapter. Type at least 2 letters, or a question ID.",
+  "adminSearchNoResults": "No questions found",
+  "adminSearchNoResultsHint": "Try fewer or different words.",
+  "adminShowingFirst": "Showing the first {count}. Type more words to narrow down.",
+  "@adminShowingFirst": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminFilterNoEnglish": "No English",
+  "adminFilterNoBangla": "No Bangla",
+  "adminManage": "Manage",
+  "adminQuizTheoryTitle": "Quizzes & theory",
+  "adminQuizTheoryDesc": "Chapters, theory cards and their questions",
+  "adminHomework": "Homework",
+  "adminHomeworkDesc": "Question sets assigned to students",
+  "adminStudentsDesc": "Approve, renew access, reset phones",
+  "adminVideosDesc": "Recorded and live classes",
+  "adminLoadFailed": "Couldn't load. Check your internet and try again.",
+  "adminCardsAndQuestions": "{cards} theory cards · {questions} questions",
+  "@adminCardsAndQuestions": {
+    "placeholders": {
+      "cards": {
+        "type": "int"
+      },
+      "questions": {
+        "type": "int"
+      }
+    }
+  },
+  "adminSearchChapters": "Search chapters",
+  "adminNoMatches": "Nothing matches your search",
+  "adminChapterNumber": "Chapter {number}",
+  "@adminChapterNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "adminNotLinked": "Not linked to a card",
+  "adminDeleteForever": "Delete",
+  "adminCannotUndo": "This can't be undone.",
+  "adminNewCardIntro": "Write the card in Italian. English and Bangla fill in automatically and you can change them. You can add a picture or audio afterwards with the card's edit button.",
+  "adminCreateCard": "Create card",
+  "adminCardCreated": "Card {number} created",
+  "@adminCardCreated": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "adminAddQuestionsNow": "Add questions",
+  "adminCreateCardFailed": "Couldn't create the card. Check your internet. If it keeps failing, the database update for new cards may not be installed yet.",
+  "adminContentSection": "Content",
+  "adminTitleSection": "Title"
 }

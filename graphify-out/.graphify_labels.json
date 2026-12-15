@@ -182,5 +182,17 @@
   "180": "package:cached_network_image/cached_network_image.dart",
   "181": "access_expired_screen.dart",
   "182": "AppLocalizations",
-  "183": "_CustomQuizScreenState"
+  "183": "_CustomQuizScreenState",
+  "184": "_PatenteQuizAppState",
+  "185": "DonutChartPainter",
+  "186": "AdminVideoManagementScreen",
+  "187": "package:intl/intl.dart",
+  "188": "device_lock_dialog.dart",
+  "192": "profile_screen.dart",
+  "193": "MaterialPageRoute",
+  "194": "AdminRepository",
+  "195": "vocabulary_word.dart",
+  "196": "dart:io",
+  "197": "bool get",
+  "198": "QuizManagementScreen"
 }

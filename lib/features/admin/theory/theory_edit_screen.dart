@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../services/translation_service.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'dart:typed_data';
@@ -29,9 +30,19 @@ class _TheoryEditScreenState extends State<TheoryEditScreen> {
   late TextEditingController _titleItController;
   late TextEditingController _titleEnController;
   late TextEditingController _titleBnController;
+  late final AutoTranslateGroup _trTitle = AutoTranslateGroup(
+    italian: _titleItController,
+    english: _titleEnController,
+    bangla: _titleBnController,
+  );
   late TextEditingController _textItController;
   late TextEditingController _textEnController;
   late TextEditingController _textBnController;
+  late final AutoTranslateGroup _trText = AutoTranslateGroup(
+    italian: _textItController,
+    english: _textEnController,
+    bangla: _textBnController,
+  );
   late TextEditingController _displayOrderController;
 
   int? _selectedChapterId;
@@ -69,6 +80,8 @@ class _TheoryEditScreenState extends State<TheoryEditScreen> {
 
   @override
   void dispose() {
+    _trTitle.dispose();
+    _trText.dispose();
     _titleItController.dispose();
     _titleEnController.dispose();
     _titleBnController.dispose();
@@ -145,6 +158,9 @@ class _TheoryEditScreenState extends State<TheoryEditScreen> {
   }
 
   Future<void> _save() async {
+    await _trTitle.settle();
+    await _trText.settle();
+    if (!mounted) return;
     if (!_formKey.currentState!.validate()) return;
     if (_selectedChapterId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -440,6 +456,7 @@ class _TheoryEditScreenState extends State<TheoryEditScreen> {
                         maxLines: 2,
                         maxLength: 200,
                       ),
+                      const AutoTranslateSourceHint(),
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: _textItController,
@@ -463,6 +480,7 @@ class _TheoryEditScreenState extends State<TheoryEditScreen> {
                           return null;
                         },
                       ),
+                      const AutoTranslateSourceHint(),
                     ],
                   ),
                 ),
@@ -521,6 +539,7 @@ class _TheoryEditScreenState extends State<TheoryEditScreen> {
                         maxLines: 2,
                         maxLength: 200,
                       ),
+                      AutoTranslateHint(group: _trTitle, lang: 'en'),
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: _textEnController,
@@ -537,6 +556,7 @@ class _TheoryEditScreenState extends State<TheoryEditScreen> {
                           alignLabelWithHint: true,
                         ),
                       ),
+                      AutoTranslateHint(group: _trText, lang: 'en'),
                     ],
                   ),
                 ),
@@ -595,6 +615,7 @@ class _TheoryEditScreenState extends State<TheoryEditScreen> {
                         maxLines: 2,
                         maxLength: 200,
                       ),
+                      AutoTranslateHint(group: _trTitle, lang: 'bn'),
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: _textBnController,
@@ -611,6 +632,7 @@ class _TheoryEditScreenState extends State<TheoryEditScreen> {
                           alignLabelWithHint: true,
                         ),
                       ),
+                      AutoTranslateHint(group: _trText, lang: 'bn'),
                     ],
                   ),
                 ),

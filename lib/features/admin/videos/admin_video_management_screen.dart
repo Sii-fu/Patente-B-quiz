@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../widgets/admin_ui.dart';
 import '../services/admin_repository.dart';
 import 'admin_video_edit_screen.dart';
 
@@ -37,6 +38,13 @@ class _AdminVideoManagementScreenState
 
   VideoFilter _filter = VideoFilter.all;
   VideoSort _sort = VideoSort.date;
+  final TextEditingController _searchController = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   // Tag palette — blue for live classes, brown for chapter classes.
   static const Color _liveColor = Color(0xFF1565C0);
@@ -87,6 +95,18 @@ class _AdminVideoManagementScreenState
     return null;
   }
 
+  bool _matchesSearch(Map<String, dynamic> video) {
+    final query = _searchController.text.trim().toLowerCase();
+    if (query.isEmpty) return true;
+    final haystack = [
+      video['title_it'],
+      video['title_en'],
+      video['title_bn'],
+      video['chapter_number']?.toString(),
+    ].whereType<String>().join(' ').toLowerCase();
+    return haystack.contains(query);
+  }
+
   List<Map<String, dynamic>> get _visibleVideos {
     final filtered = _allVideos.where((video) {
       switch (_filter) {
@@ -97,7 +117,7 @@ class _AdminVideoManagementScreenState
         case VideoFilter.chapter:
           return !_isLive(video);
       }
-    }).toList();
+    }).where(_matchesSearch).toList();
 
     if (_sort == VideoSort.chapter) {
       // Chapter number ascending (Lezione 1 → 25); videos without a chapter
@@ -251,23 +271,10 @@ class _AdminVideoManagementScreenState
   Future<void> _deleteVideo(Map<String, dynamic> video) async {
     final l10n = AppLocalizations.of(context)!;
 
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.adminDeleteVideo),
-        content: Text(l10n.adminDeleteConfirm),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(l10n.settingsCancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
-            child: Text(l10n.settingsConfirm),
-          ),
-        ],
-      ),
+    final confirmed = await confirmAdminDelete(
+      context,
+      title: l10n.adminDeleteVideo,
+      itemName: (video['title_it'] ?? video['title'] ?? '').toString(),
     );
     if (confirmed != true) return;
 
@@ -301,7 +308,6 @@ class _AdminVideoManagementScreenState
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.adminVideoManagement),
-        backgroundColor: theme.colorScheme.surfaceTint,
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _showUploadTypeSheet,
@@ -338,6 +344,12 @@ class _AdminVideoManagementScreenState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          AdminSearchField(
+            controller: _searchController,
+            hint: l10n.adminSearchVideos,
+            onChanged: (_) => setState(() {}),
+          ),
+          const SizedBox(height: 8),
           // Filter chips.
           Wrap(
             spacing: 8,
@@ -388,32 +400,16 @@ class _AdminVideoManagementScreenState
       return const Center(child: CircularProgressIndicator());
     }
     if (_error != null) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.error_outline, size: 48, color: theme.colorScheme.error),
-            const SizedBox(height: 16),
-            Text(_error!),
-            const SizedBox(height: 16),
-            ElevatedButton(onPressed: _loadVideos, child: Text(l10n.retry)),
-          ],
-        ),
-      );
+      return AdminMessage.loadFailed(context, _loadVideos);
     }
     if (videos.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.videocam_off_outlined, size: 64, color: Colors.grey),
-            const SizedBox(height: 16),
-            Text(
-              l10n.adminNoVideos,
-              style: const TextStyle(color: Colors.grey, fontSize: 16),
-            ),
-          ],
-        ),
+      return AdminMessage(
+        icon: _searchController.text.trim().isEmpty
+            ? Icons.videocam_off_outlined
+            : Icons.search_off,
+        title: _searchController.text.trim().isEmpty
+            ? l10n.adminNoVideos
+            : l10n.adminNoMatches,
       );
     }
 

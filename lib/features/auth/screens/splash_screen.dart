@@ -8,6 +8,7 @@ import '../../../providers/language_provider.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../models/profile.dart';
 import '../../../services/secure_storage_service.dart';
+import '../../../services/device_binding_service.dart';
 import '../../admin/dashboard/admin_dashboard_screen.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -103,7 +104,20 @@ class _SplashScreenState extends State<SplashScreen> {
             .single();
         
         final profile = Profile.fromJson(profileData);
-        
+
+        // One account = one phone: a phone that is not the linked one (or an
+        // old session with no link yet) must log in again.
+        if (!profile.isAdmin) {
+          final device = await DeviceBindingService.instance.verify();
+          if (!device.ok) {
+            await DeviceBindingService.instance.signOutForLock(device);
+            if (mounted) {
+              Navigator.pushReplacementNamed(context, AppConstants.routeAuth);
+            }
+            return;
+          }
+        }
+
         if (profile.isAdmin) {
           // Admin user - navigate to PIN screen
           if (mounted) {

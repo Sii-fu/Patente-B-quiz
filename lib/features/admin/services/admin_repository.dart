@@ -85,6 +85,56 @@ class AdminRepository {
     }
   }
 
+  /// Sets an exact access end date (null = lifetime) and approves the user.
+  Future<bool> setAccessUntil(String userId, DateTime? until) async {
+    try {
+      await _supabase.rpc(
+        'admin_set_access_until',
+        params: {
+          'p_user_id': userId,
+          'p_until': until?.toUtc().toIso8601String(),
+        },
+      );
+      return true;
+    } catch (e) {
+      debugPrint('Error setting access date: $e');
+      return false;
+    }
+  }
+
+  // ==================== DEVICES (one phone per account) ====================
+
+  /// Linked phone per user id. Empty when the device migration is not
+  /// deployed yet, so the user list still loads.
+  Future<Map<String, Map<String, dynamic>>> getUserDevices() async {
+    try {
+      final response = await _supabase
+          .rpc('admin_get_user_devices')
+          .timeout(const Duration(seconds: 15));
+      return {
+        for (final row in List<Map<String, dynamic>>.from(response as List))
+          row['user_id'].toString(): row,
+      };
+    } catch (e) {
+      debugPrint('Error fetching user devices: $e');
+      return {};
+    }
+  }
+
+  /// Releases the phone link so the student can log in on a new phone.
+  Future<bool> resetUserDevice(String userId) async {
+    try {
+      await _supabase.rpc(
+        'admin_reset_user_device',
+        params: {'p_user_id': userId},
+      );
+      return true;
+    } catch (e) {
+      debugPrint('Error resetting user device: $e');
+      return false;
+    }
+  }
+
   // ==================== CATEGORIES ====================
 
   /// Get all categories
@@ -390,6 +440,113 @@ class AdminRepository {
     } catch (e) {
       debugPrint('Error getting question count: $e');
       return 0;
+    }
+  }
+
+  // ==================== DASHBOARD & GLOBAL SEARCH ====================
+
+  Future<int> _countRows(
+    String table, {
+    PostgrestFilterBuilder<PostgrestList> Function(
+      PostgrestFilterBuilder<PostgrestList> q,
+    )?
+    where,
+  }) async {
+    try {
+      var q = _supabase.from(table).select('id');
+      if (where != null) q = where(q);
+      final response = await q
+          .count(CountOption.exact)
+          .timeout(const Duration(seconds: 15));
+      return response.count;
+    } catch (e) {
+      debugPrint('Error counting $table: $e');
+      return -1;
+    }
+  }
+
+  /// Totals shown on the admin dashboard. A value of -1 means the count
+  /// could not be loaded.
+  Future<Map<String, int>> getContentCounts() async {
+    final results = await Future.wait([
+      _countRows('theory_chapters'),
+      _countRows('theory_cards'),
+      _countRows('questions'),
+      _countRows('videos'),
+      _countRows('questions', where: (q) => q.or(_missingEnFilter)),
+      _countRows('questions', where: (q) => q.or(_missingBnFilter)),
+    ]);
+    return {
+      'chapters': results[0],
+      'cards': results[1],
+      'questions': results[2],
+      'videos': results[3],
+      'missing_en': results[4],
+      'missing_bn': results[5],
+    };
+  }
+
+  static const String _missingEnFilter = 'text_en.is.null,text_en.eq.';
+  static const String _missingBnFilter = 'text_bn.is.null,text_bn.eq.';
+
+  /// Searches every question in the app.
+  ///
+  /// [query] matches the Italian, English or Bangla text; a number also
+  /// matches the question ID. [missing] limits the results to questions with
+  /// no English (`'en'`) or no Bangla (`'bn'`) text.
+  Future<List<Map<String, dynamic>>> searchAllQuestions({
+    String query = '',
+    String? missing,
+    int limit = 100,
+  }) async {
+    var q = _supabase.from('questions').select();
+
+    // Characters that would break the PostgREST `or` filter syntax.
+    final term = query.trim().replaceAll(RegExp(r'[,()%*\\]'), ' ').trim();
+    String? textFilter;
+    if (term.isNotEmpty) {
+      final id = int.tryParse(term);
+      textFilter = [
+        'text_it.ilike.%$term%',
+        'text_en.ilike.%$term%',
+        'text_bn.ilike.%$term%',
+        if (id != null) 'id.eq.$id',
+      ].join(',');
+    }
+    final missingFilter = switch (missing) {
+      'en' => _missingEnFilter,
+      'bn' => _missingBnFilter,
+      _ => null,
+    };
+    if (textFilter != null && missingFilter != null) {
+      q = q.or('and(or($textFilter),or($missingFilter))');
+    } else if (textFilter != null || missingFilter != null) {
+      q = q.or((textFilter ?? missingFilter)!);
+    }
+
+    final response = await q
+        .order('id', ascending: true)
+        .limit(limit)
+        .timeout(const Duration(seconds: 15));
+    return List<Map<String, dynamic>>.from(response);
+  }
+
+  /// Theory cards keyed by the subtopic their questions belong to, so a
+  /// question can be shown with the card and chapter it sits under.
+  Future<Map<int, Map<String, dynamic>>> getCardsBySubtopic() async {
+    try {
+      final response = await _supabase
+          .from('theory_cards')
+          .select('id, chapter_id, subtopic_id, title_it, title_en, title_bn')
+          .not('subtopic_id', 'is', null)
+          .timeout(const Duration(seconds: 15));
+      return {
+        for (final card in List<Map<String, dynamic>>.from(response))
+          card['subtopic_id'] as int: card,
+      };
+    } catch (e) {
+      debugPrint('Error loading cards by subtopic: $e');
+      return {};
     }
   }
 
@@ -760,6 +917,42 @@ class AdminRepository {
       debugPrint('Error upserting theory card: $e');
       return false;
     }
+  }
+
+  /// Creates a theory card at the end of [chapterId], together with the
+  /// subtopic that will hold its quiz questions. Returns the new card's
+  /// `card_id` and `subtopic_id`. Throws on failure so the screen can show
+  /// the reason (e.g. the migration not being installed yet).
+  Future<({int cardId, int subtopicId})> createTheoryCard({
+    required int chapterId,
+    required String titleIt,
+    String? titleEn,
+    String? titleBn,
+    required String textIt,
+    String? textEn,
+    String? textBn,
+    String? imageUrl,
+  }) async {
+    final result = await _supabase
+        .rpc(
+          'admin_create_theory_card_secure',
+          params: {
+            'p_chapter_id': chapterId,
+            'p_title_it': titleIt,
+            'p_title_en': titleEn,
+            'p_title_bn': titleBn,
+            'p_text_it': textIt,
+            'p_text_en': textEn,
+            'p_text_bn': textBn,
+            'p_image_url': imageUrl,
+          },
+        )
+        .timeout(const Duration(seconds: 20));
+    final map = Map<String, dynamic>.from(result as Map);
+    return (
+      cardId: (map['card_id'] as num).toInt(),
+      subtopicId: (map['subtopic_id'] as num).toInt(),
+    );
   }
 
   /// Delete a theory card

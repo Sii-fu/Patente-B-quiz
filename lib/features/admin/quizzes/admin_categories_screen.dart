@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../l10n/app_localizations.dart';
 import '../services/admin_repository.dart';
+import '../../../services/translation_service.dart';
+import '../widgets/admin_ui.dart';
+import 'admin_question_search_screen.dart';
 import 'admin_topics_screen.dart';
-import 'admin_questions_screen.dart';
-import 'admin_subtopics_screen.dart';
 import '../../../screens/theory/quiz_cards_screen.dart';
 
 /// Admin Categories Screen
@@ -23,6 +24,13 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
   String? _error;
   final Map<int, int> _theoryCardCounts = {};
   final Map<int, int> _quizCounts = {};
+  final TextEditingController _searchController = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -156,6 +164,12 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
       text: (category?['display_order'] ?? 0).toString(),
     );
 
+    final translator = AutoTranslateGroup(
+      italian: nameItController,
+      english: nameEnController,
+      bangla: nameBnController,
+    );
+
     final result = await showDialog<dynamic>(
       context: context,
       builder: (context) => AlertDialog(
@@ -171,6 +185,7 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
                   border: const OutlineInputBorder(),
                 ),
               ),
+              const AutoTranslateSourceHint(),
               const SizedBox(height: 12),
               TextField(
                 controller: nameEnController,
@@ -179,6 +194,7 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
                   border: const OutlineInputBorder(),
                 ),
               ),
+              AutoTranslateHint(group: translator, lang: 'en'),
               const SizedBox(height: 12),
               TextField(
                 controller: nameBnController,
@@ -187,6 +203,7 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
                   border: const OutlineInputBorder(),
                 ),
               ),
+              AutoTranslateHint(group: translator, lang: 'bn'),
               const SizedBox(height: 12),
               TextField(
                 controller: colorController,
@@ -232,6 +249,8 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
                   const SizedBox(width: 8),
                   FilledButton(
                     onPressed: () async {
+                      await translator.settle();
+                      if (!context.mounted) return;
                       if (nameItController.text.isEmpty) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(content: Text(l10n.adminFieldRequired)),
@@ -267,6 +286,7 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
         ],
       ),
     );
+    translator.dispose();
 
     if (result == 'save') {
       _loadCategories();
@@ -285,24 +305,11 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
 
   Future<void> _deleteCategory(Map<String, dynamic> category) async {
     final l10n = AppLocalizations.of(context)!;
-
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.adminDeleteCategory),
-        content: Text(l10n.adminDeleteConfirm),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.settingsCancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
-            child: Text(l10n.settingsConfirm),
-          ),
-        ],
-      ),
+    final langCode = Localizations.localeOf(context).languageCode;
+    final confirmed = await confirmAdminDelete(
+      context,
+      title: l10n.adminDeleteCategory,
+      itemName: _getLocalizedName(category, langCode),
     );
 
     if (confirmed == true) {
@@ -321,22 +328,42 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
     }
   }
 
+  List<Map<String, dynamic>> _visibleCategories(String langCode) {
+    final query = _searchController.text.trim().toLowerCase();
+    if (query.isEmpty) return _categories;
+    return _categories.where((c) {
+      final haystack = [
+        c['id'].toString(),
+        c['name_it'],
+        c['name_en'],
+        c['name_bn'],
+      ].whereType<String>().join(' ').toLowerCase();
+      return haystack.contains(query);
+    }).toList();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final langCode = Localizations.localeOf(context).languageCode;
+    final visible = _visibleCategories(langCode);
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.adminQuizCategories),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () {
-            HapticFeedback.lightImpact();
-            Navigator.pop(context);
-          },
-        ),
+        title: Text(l10n.adminQuizTheoryTitle),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.manage_search),
+            tooltip: l10n.adminFindQuestion,
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const AdminQuestionSearchScreen(),
+              ),
+            ).then((_) => _loadCategories()),
+          ),
+        ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showEditDialog(),
@@ -346,126 +373,105 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
-          ? Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.error_outline,
-                    size: 48,
-                    color: theme.colorScheme.error,
-                  ),
-                  const SizedBox(height: 16),
-                  Text(_error!),
-                  const SizedBox(height: 16),
-                  ElevatedButton(
-                    onPressed: _loadCategories,
-                    child: Text(l10n.retry),
-                  ),
-                ],
-              ),
-            )
+          ? AdminMessage.loadFailed(context, _loadCategories)
           : _categories.isEmpty
-          ? Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(
-                    Icons.category_outlined,
-                    size: 64,
-                    color: Colors.grey,
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    l10n.adminNoCategories,
-                    style: const TextStyle(color: Colors.grey, fontSize: 16),
-                  ),
-                ],
-              ),
+          ? AdminMessage(
+              icon: Icons.folder_open_outlined,
+              title: l10n.adminNoCategories,
             )
           : RefreshIndicator(
               onRefresh: _loadCategories,
               child: ListView.builder(
-                padding: const EdgeInsets.only(
-                  left: 16,
-                  right: 16,
-                  top: 16,
-                  bottom: 100,
-                ),
-                itemCount: _categories.length,
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
+                itemCount: visible.length + 1,
                 itemBuilder: (context, index) {
-                  final category = _categories[index];
+                  if (index == 0) {
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Column(
+                        children: [
+                          AdminSearchField(
+                            controller: _searchController,
+                            hint: l10n.adminSearchChapters,
+                            onChanged: (_) => setState(() {}),
+                          ),
+                          if (visible.isEmpty)
+                            AdminMessage(
+                              icon: Icons.search_off,
+                              title: l10n.adminNoMatches,
+                            ),
+                        ],
+                      ),
+                    );
+                  }
+                  final category = visible[index - 1];
+                  final id = category['id'] as int;
                   final color = _parseColor(category['color_hex'] as String?);
 
                   return Card(
-                    margin: const EdgeInsets.only(bottom: 12),
-                    child: ListTile(
-                      leading: Container(
-                        width: 48,
-                        height: 48,
-                        decoration: BoxDecoration(
-                          color: color.withOpacity(0.2),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Center(
-                          child: Text(
-                            category['id'].toString(),
-                            style: TextStyle(
-                              color: color,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 26,
+                    margin: const EdgeInsets.only(bottom: 10),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: () => _navigateToquizzes(category),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 12, 4, 12),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 48,
+                              height: 48,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: color.withValues(alpha: 0.15),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Text(
+                                '$id',
+                                style: TextStyle(
+                                  color: color,
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 22,
+                                ),
+                              ),
                             ),
-                          ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    _getLocalizedName(category, langCode),
+                                    style: theme.textTheme.titleSmall?.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    l10n.adminCardsAndQuestions(
+                                      _theoryCardCounts[id] ?? 0,
+                                      _quizCounts[id] ?? 0,
+                                    ),
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: theme.colorScheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.edit_outlined),
+                              tooltip: l10n.adminEdit,
+                              onPressed: () => _showEditDialog(category),
+                            ),
+                            Icon(
+                              Icons.chevron_right,
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ],
                         ),
                       ),
-                      title: Text(
-                        _getLocalizedName(category, langCode),
-                        style: const TextStyle(fontWeight: FontWeight.bold),
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      subtitle: Text(
-                        'Theory Cards: ${_theoryCardCounts[category['id']] ?? 0} • Quizzes: ${_quizCounts[category['id']] ?? 0}',
-                        style: TextStyle(
-                          color: theme.colorScheme.onSurface.withOpacity(0.6),
-                          fontSize: 12,
-                        ),
-                      ),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          IconButton(
-                            icon: const Icon(Icons.edit, size: 20),
-                            onPressed: () {
-                              debugPrint(
-                                'Clicked: Edit category ${category['id']} - ${_getLocalizedName(category, langCode)}',
-                              );
-                              _showEditDialog(category);
-                            },
-                            tooltip: l10n.adminEdit,
-                          ),
-                          // IconButton(
-                          //   icon: const Icon(
-                          //     Icons.delete,
-                          //     size: 20,
-                          //     color: Colors.red,
-                          //   ),
-                          //   onPressed: () {
-                          //     debugPrint(
-                          //       'Clicked: Delete category ${category['id']} - ${_getLocalizedName(category, langCode)}',
-                          //     );
-                          //     _deleteCategory(category);
-                          //   },
-                          //   tooltip: l10n.adminDelete,
-                          // ),
-                        ],
-                      ),
-                      onTap: () {
-                        debugPrint(
-                          'Clicked: Category item ${category['id']} - ${_getLocalizedName(category, langCode)}',
-                        );
-                        _navigateToquizzes(category);
-                      },
                     ),
                   );
                 },

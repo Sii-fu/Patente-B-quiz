@@ -6,6 +6,8 @@ import '../../../l10n/app_localizations.dart';
 import '../../../models/profile.dart';
 import '../../../utils/constants.dart';
 import '../../../services/secure_storage_service.dart';
+import '../../../services/device_binding_service.dart';
+import '../../../widgets/device_lock_dialog.dart';
 
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key});
@@ -23,9 +25,20 @@ class _AuthScreenState extends State<AuthScreen> {
   bool _obscurePassword = true;
   StreamSubscription<AuthState>? _authSubscription;
 
+  /// Shows (once) why the device lock signed the student out.
+  void _showPendingDeviceNotice() {
+    final notice = DeviceBindingService.instance.takeNotice();
+    if (notice == null || !mounted) return;
+    setState(() => _isLoading = false);
+    showDeviceLockDialog(context, notice.$1, notice.$2);
+  }
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _showPendingDeviceNotice(),
+    );
     // Listen to auth state changes
     _authSubscription =
         Supabase.instance.client.auth.onAuthStateChange.listen((data) async {
@@ -51,6 +64,18 @@ class _AuthScreenState extends State<AuthScreen> {
           .single();
       
       final profile = Profile.fromJson(profileData);
+
+      if (!mounted) return;
+
+      // One account = one phone. Admins are exempt (checked server-side).
+      if (!profile.isAdmin) {
+        final device = await DeviceBindingService.instance.claim();
+        if (!device.ok) {
+          await DeviceBindingService.instance.signOutForLock(device);
+          if (mounted) _showPendingDeviceNotice();
+          return;
+        }
+      }
 
       if (!mounted) return;
 

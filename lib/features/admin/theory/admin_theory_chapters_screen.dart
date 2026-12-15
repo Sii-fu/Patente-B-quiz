@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../l10n/app_localizations.dart';
 import '../services/admin_repository.dart';
+import '../../../services/translation_service.dart';
 import 'admin_theory_cards_screen.dart';
 
 /// Admin Theory Chapters Screen
@@ -104,6 +105,12 @@ class _AdminTheoryChaptersScreenState extends State<AdminTheoryChaptersScreen> {
       text: (chapter?['display_order'] ?? 0).toString(),
     );
 
+    final translator = AutoTranslateGroup(
+      italian: nameItController,
+      english: nameEnController,
+      bangla: nameBnController,
+    );
+
     final result = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -119,6 +126,7 @@ class _AdminTheoryChaptersScreenState extends State<AdminTheoryChaptersScreen> {
                   border: const OutlineInputBorder(),
                 ),
               ),
+              const AutoTranslateSourceHint(),
               const SizedBox(height: 12),
               TextField(
                 controller: nameEnController,
@@ -127,6 +135,7 @@ class _AdminTheoryChaptersScreenState extends State<AdminTheoryChaptersScreen> {
                   border: const OutlineInputBorder(),
                 ),
               ),
+              AutoTranslateHint(group: translator, lang: 'en'),
               const SizedBox(height: 12),
               TextField(
                 controller: nameBnController,
@@ -135,6 +144,7 @@ class _AdminTheoryChaptersScreenState extends State<AdminTheoryChaptersScreen> {
                   border: const OutlineInputBorder(),
                 ),
               ),
+              AutoTranslateHint(group: translator, lang: 'bn'),
               const SizedBox(height: 12),
               TextField(
                 controller: imageController,
@@ -162,6 +172,8 @@ class _AdminTheoryChaptersScreenState extends State<AdminTheoryChaptersScreen> {
           ),
           FilledButton(
             onPressed: () async {
+              await translator.settle();
+              if (!context.mounted) return;
               if (nameItController.text.isEmpty) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text(l10n.adminFieldRequired)),
@@ -187,6 +199,7 @@ class _AdminTheoryChaptersScreenState extends State<AdminTheoryChaptersScreen> {
         ],
       ),
     );
+    translator.dispose();
 
     if (result == true) {
       _loadChapters();

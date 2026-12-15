@@ -1543,7 +1543,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get adminFilterByChapter => 'অধ্যায় দ্বারা ফিল্টার করুন';
 
   @override
-  String get adminClearFilters => 'সব মুছুন';
+  String get adminClearFilters => 'ফিল্টার মুছুন';
 
   @override
   String get adminApplyFilters => 'ফিল্টার প্রয়োগ করুন';
@@ -2060,7 +2060,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get adminAccessLifetime => 'আজীবন অ্যাক্সেস';
 
   @override
-  String get adminAccessUpdated => 'অ্যাক্সেসের মেয়াদ আপডেট হয়েছে';
+  String get adminAccessUpdated => 'অ্যাক্সেস আপডেট হয়েছে';
 
   @override
   String get accessExpiredTitle => 'অ্যাক্সেসের মেয়াদ শেষ';
@@ -2118,4 +2118,349 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get adminExtendAccess => 'মেয়াদ বাড়ান';
+
+  @override
+  String get deviceLockedTitle => 'অ্যাকাউন্টটি অন্য ফোনে ব্যবহৃত হচ্ছে';
+
+  @override
+  String deviceLockedMessage(String device) {
+    return 'এই অ্যাকাউন্টটি ইতিমধ্যে $device-এর সাথে যুক্ত। একটি অ্যাকাউন্ট শুধু একটি ফোনে ব্যবহার করা যায়। এই ফোনে আনতে অ্যাডমিনের সাথে যোগাযোগ করুন।';
+  }
+
+  @override
+  String get deviceLockedMessageGeneric =>
+      'এই অ্যাকাউন্টটি ইতিমধ্যে অন্য একটি ফোনের সাথে যুক্ত। একটি অ্যাকাউন্ট শুধু একটি ফোনে ব্যবহার করা যায়। এই ফোনে আনতে অ্যাডমিনের সাথে যোগাযোগ করুন।';
+
+  @override
+  String get deviceReloginTitle => 'আবার লগইন করুন';
+
+  @override
+  String get deviceReloginMessage =>
+      'নিরাপত্তার জন্য, চালিয়ে যেতে এই ফোনে আবার লগইন করুন।';
+
+  @override
+  String get deviceDialogOk => 'ঠিক আছে';
+
+  @override
+  String get adminStudents => 'শিক্ষার্থী';
+
+  @override
+  String get adminApprove => 'অনুমোদন';
+
+  @override
+  String get adminRenew => 'নবায়ন';
+
+  @override
+  String get adminFilterExpiring => 'শীঘ্রই শেষ';
+
+  @override
+  String get adminSortBy => 'সাজান';
+
+  @override
+  String get adminSortAttention => 'যাদের কাজ দরকার আগে';
+
+  @override
+  String get adminSortNewest => 'নতুনরা আগে';
+
+  @override
+  String get adminSortName => 'নাম (A–Z)';
+
+  @override
+  String get adminSortExpiry => 'মেয়াদ শেষের তারিখ';
+
+  @override
+  String adminPendingBanner(int count) {
+    return '$count জন অনুমোদনের অপেক্ষায়';
+  }
+
+  @override
+  String get adminReview => 'দেখুন';
+
+  @override
+  String get adminJoinedToday => 'আজ যোগ দিয়েছেন';
+
+  @override
+  String adminJoinedDaysAgo(int days) {
+    return '$days দিন আগে যোগ দিয়েছেন';
+  }
+
+  @override
+  String adminExpiredDaysAgo(int days) {
+    return '$days দিন আগে মেয়াদ শেষ';
+  }
+
+  @override
+  String adminExpiresInDays(int days) {
+    return '$days দিন পরে মেয়াদ শেষ';
+  }
+
+  @override
+  String get adminDuration1Month => '১ মাস';
+
+  @override
+  String get adminPickExactDate => 'নির্দিষ্ট তারিখ বাছুন';
+
+  @override
+  String get adminAccessSection => 'অ্যাক্সেস';
+
+  @override
+  String get adminDeviceSection => 'যুক্ত ফোন';
+
+  @override
+  String get adminDeviceNone => 'এখনও কোনো ফোন যুক্ত নেই';
+
+  @override
+  String get adminDeviceNoneHint =>
+      'যে ফোনে প্রথম লগইন হবে, অ্যাকাউন্টটি সেটির সাথে যুক্ত হবে।';
+
+  @override
+  String get adminDeviceLinkedSince => 'যুক্ত হয়েছে';
+
+  @override
+  String get adminDeviceLastActive => 'সর্বশেষ সক্রিয়';
+
+  @override
+  String adminDeviceBlocked(int count) {
+    return 'অন্য ফোন থেকে $countটি লগইন আটকানো হয়েছে';
+  }
+
+  @override
+  String get adminDeviceLastBlocked => 'সর্বশেষ চেষ্টা';
+
+  @override
+  String get adminDeviceSharingHint => 'অন্য ফোনে লগইনের চেষ্টা হয়েছে';
+
+  @override
+  String get adminResetDevice => 'ফোন রিসেট করুন';
+
+  @override
+  String get adminResetDeviceTitle => 'যুক্ত ফোন রিসেট করবেন?';
+
+  @override
+  String adminResetDeviceMessage(String name) {
+    return '$name বর্তমান ফোন থেকে লগআউট হবেন। পরবর্তীতে যে ফোনে লগইন হবে, সেটিই যুক্ত ফোন হবে।';
+  }
+
+  @override
+  String get adminDeviceResetDone =>
+      'ফোন রিসেট হয়েছে। শিক্ষার্থী নতুন ফোনে লগইন করতে পারবেন।';
+
+  @override
+  String get adminDeviceResetFailed =>
+      'ফোন রিসেট করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get adminCall => 'কল';
+
+  @override
+  String get adminWhatsApp => 'হোয়াটসঅ্যাপ';
+
+  @override
+  String get adminCopy => 'কপি';
+
+  @override
+  String get adminCopied => 'কপি হয়েছে';
+
+  @override
+  String get adminCouldNotOpen => 'অ্যাপটি খোলা যায়নি';
+
+  @override
+  String get adminNoStudentsInFilter => 'এই তালিকায় এখন কোনো শিক্ষার্থী নেই।';
+
+  @override
+  String get adminLoadUsersError =>
+      'শিক্ষার্থীদের লোড করা যায়নি। সংযোগ দেখে আবার চেষ্টা করুন।';
+
+  @override
+  String get adminUserId => 'ইউজার আইডি';
+
+  @override
+  String get adminContact => 'যোগাযোগ';
+
+  @override
+  String get adminNever => 'কখনও না';
+
+  @override
+  String get adminAccessUntilLabel => 'অ্যাক্সেস পর্যন্ত';
+
+  @override
+  String get adminRevokeAccess => 'অ্যাক্সেস বাতিল';
+
+  @override
+  String get adminPendingHint =>
+      'এই শিক্ষার্থী সাইন আপ করেছেন এবং আপনার অনুমোদনের অপেক্ষায় আছেন।';
+
+  @override
+  String get autoTranslateItalianHint =>
+      'ইতালিয়ানে লিখুন। ইংরেজি ও বাংলা নিজে থেকেই পূরণ হবে।';
+
+  @override
+  String get autoTranslateTranslating => 'ইতালিয়ান থেকে অনুবাদ হচ্ছে…';
+
+  @override
+  String get autoTranslateDone => 'স্বয়ংক্রিয় অনুবাদ। দরকার হলে ঠিক করুন।';
+
+  @override
+  String get autoTranslateEdited => 'আপনার লেখা। এটি বদলানো হবে না।';
+
+  @override
+  String get autoTranslateFailed => 'অনুবাদ করা যায়নি। সংযোগ দেখুন।';
+
+  @override
+  String get autoTranslateEmpty => 'ইতালিয়ান লেখা দিলে এটি পূরণ হবে।';
+
+  @override
+  String get autoTranslateAgain => 'আবার অনুবাদ';
+
+  @override
+  String get autoTranslateRetry => 'আবার চেষ্টা';
+
+  @override
+  String get autoTranslateNow => 'অনুবাদ';
+
+  @override
+  String adminGreeting(String name) {
+    return 'হ্যালো, $name';
+  }
+
+  @override
+  String get adminNeedsAttention => 'মনোযোগ প্রয়োজন';
+
+  @override
+  String get adminAllClear => 'সব ঠিক আছে। এই মুহূর্তে কিছু করার নেই।';
+
+  @override
+  String get adminAttentionPending => 'অনুমোদনের অপেক্ষায়';
+
+  @override
+  String get adminAttentionExpiring => '১৪ দিনের মধ্যে মেয়াদ শেষ হবে';
+
+  @override
+  String get adminAttentionSharing => 'অন্য ফোনে লগইনের চেষ্টা করেছে';
+
+  @override
+  String get adminAttentionNoEnglish => 'ইংরেজি লেখা ছাড়া প্রশ্ন';
+
+  @override
+  String get adminAttentionNoBangla => 'বাংলা লেখা ছাড়া প্রশ্ন';
+
+  @override
+  String get adminContentOverview => 'অ্যাপের কনটেন্ট';
+
+  @override
+  String get adminStatChapters => 'অধ্যায়';
+
+  @override
+  String get adminStatCards => 'থিওরি কার্ড';
+
+  @override
+  String get adminStatQuestions => 'প্রশ্ন';
+
+  @override
+  String get adminStatVideos => 'ভিডিও';
+
+  @override
+  String get adminStatStudents => 'শিক্ষার্থী';
+
+  @override
+  String get adminFindQuestion => 'প্রশ্ন খুঁজুন';
+
+  @override
+  String get adminFindQuestionHint => 'প্রশ্নের শব্দ বা আইডি';
+
+  @override
+  String get adminFindQuestionIntro =>
+      'সব অধ্যায়ের সব প্রশ্নে খুঁজুন। কমপক্ষে ২টি অক্ষর বা প্রশ্নের আইডি লিখুন।';
+
+  @override
+  String get adminSearchNoResults => 'কোনো প্রশ্ন পাওয়া যায়নি';
+
+  @override
+  String get adminSearchNoResultsHint => 'কম বা ভিন্ন শব্দ দিয়ে চেষ্টা করুন।';
+
+  @override
+  String adminShowingFirst(int count) {
+    return 'প্রথম $countটি দেখানো হচ্ছে। আরও শব্দ লিখে খোঁজ ছোট করুন।';
+  }
+
+  @override
+  String get adminFilterNoEnglish => 'ইংরেজি নেই';
+
+  @override
+  String get adminFilterNoBangla => 'বাংলা নেই';
+
+  @override
+  String get adminManage => 'পরিচালনা';
+
+  @override
+  String get adminQuizTheoryTitle => 'কুইজ ও থিওরি';
+
+  @override
+  String get adminQuizTheoryDesc => 'অধ্যায়, থিওরি কার্ড ও তাদের প্রশ্ন';
+
+  @override
+  String get adminHomework => 'হোমওয়ার্ক';
+
+  @override
+  String get adminHomeworkDesc => 'শিক্ষার্থীদের দেওয়া প্রশ্নের সেট';
+
+  @override
+  String get adminStudentsDesc => 'অনুমোদন, মেয়াদ বাড়ানো, ফোন রিসেট';
+
+  @override
+  String get adminVideosDesc => 'রেকর্ড করা ও লাইভ ক্লাস';
+
+  @override
+  String get adminLoadFailed =>
+      'লোড করা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।';
+
+  @override
+  String adminCardsAndQuestions(int cards, int questions) {
+    return '$cardsটি থিওরি কার্ড · $questionsটি প্রশ্ন';
+  }
+
+  @override
+  String get adminSearchChapters => 'অধ্যায় খুঁজুন';
+
+  @override
+  String get adminNoMatches => 'আপনার খোঁজের সাথে কিছু মেলেনি';
+
+  @override
+  String adminChapterNumber(int number) {
+    return 'অধ্যায় $number';
+  }
+
+  @override
+  String get adminNotLinked => 'কোনো কার্ডের সাথে যুক্ত নয়';
+
+  @override
+  String get adminDeleteForever => 'মুছে ফেলুন';
+
+  @override
+  String get adminCannotUndo => 'এটি আর ফেরানো যাবে না।';
+
+  @override
+  String get adminNewCardIntro =>
+      'কার্ডটি ইতালীয় ভাষায় লিখুন। ইংরেজি ও বাংলা নিজে থেকে পূরণ হবে, চাইলে বদলাতে পারবেন। ছবি বা অডিও পরে কার্ডের এডিট বাটন দিয়ে যোগ করুন।';
+
+  @override
+  String get adminCreateCard => 'কার্ড তৈরি করুন';
+
+  @override
+  String adminCardCreated(int number) {
+    return 'কার্ড $number তৈরি হয়েছে';
+  }
+
+  @override
+  String get adminAddQuestionsNow => 'প্রশ্ন যোগ করুন';
+
+  @override
+  String get adminCreateCardFailed =>
+      'কার্ড তৈরি করা যায়নি। ইন্টারনেট দেখুন। বারবার ব্যর্থ হলে, নতুন কার্ডের ডাটাবেস আপডেট হয়তো এখনও ইনস্টল করা হয়নি।';
+
+  @override
+  String get adminContentSection => 'বিষয়বস্তু';
+
+  @override
+  String get adminTitleSection => 'শিরোনাম';
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../services/translation_service.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -31,9 +32,19 @@ class _QuizEditScreenState extends State<QuizEditScreen> {
   late TextEditingController _textItController;
   late TextEditingController _textEnController;
   late TextEditingController _textBnController;
+  late final AutoTranslateGroup _trText = AutoTranslateGroup(
+    italian: _textItController,
+    english: _textEnController,
+    bangla: _textBnController,
+  );
   late TextEditingController _explanationItController;
   late TextEditingController _explanationEnController;
   late TextEditingController _explanationBnController;
+  late final AutoTranslateGroup _trExplanation = AutoTranslateGroup(
+    italian: _explanationItController,
+    english: _explanationEnController,
+    bangla: _explanationBnController,
+  );
 
   int? _selectedSubtopicId;
   bool _isTrue = true;
@@ -73,6 +84,8 @@ class _QuizEditScreenState extends State<QuizEditScreen> {
 
   @override
   void dispose() {
+    _trText.dispose();
+    _trExplanation.dispose();
     _textItController.dispose();
     _textEnController.dispose();
     _textBnController.dispose();
@@ -158,6 +171,9 @@ class _QuizEditScreenState extends State<QuizEditScreen> {
   }
 
   Future<void> _save() async {
+    await _trText.settle();
+    await _trExplanation.settle();
+    if (!mounted) return;
     if (!_formKey.currentState!.validate()) return;
     if (_selectedSubtopicId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -320,6 +336,7 @@ class _QuizEditScreenState extends State<QuizEditScreen> {
                   return null;
                 },
               ),
+              const AutoTranslateSourceHint(),
 
               const SizedBox(height: 16),
 
@@ -337,6 +354,7 @@ class _QuizEditScreenState extends State<QuizEditScreen> {
                   fillColor: theme.colorScheme.surfaceContainerHighest,
                 ),
               ),
+              AutoTranslateHint(group: _trText, lang: 'en'),
 
               const SizedBox(height: 16),
 
@@ -354,6 +372,7 @@ class _QuizEditScreenState extends State<QuizEditScreen> {
                   fillColor: theme.colorScheme.surfaceContainerHighest,
                 ),
               ),
+              AutoTranslateHint(group: _trText, lang: 'bn'),
 
               const SizedBox(height: 24),
 
@@ -422,6 +441,7 @@ class _QuizEditScreenState extends State<QuizEditScreen> {
                             fillColor: theme.colorScheme.surfaceContainerHighest,
                           ),
                         ),
+                        const AutoTranslateSourceHint(),
                         const SizedBox(height: 16),
                         _buildSectionTitle('${l10n.explanation} (EN)'),
                         TextFormField(
@@ -435,6 +455,7 @@ class _QuizEditScreenState extends State<QuizEditScreen> {
                             fillColor: theme.colorScheme.surfaceContainerHighest,
                           ),
                         ),
+                        AutoTranslateHint(group: _trExplanation, lang: 'en'),
                         const SizedBox(height: 16),
                         _buildSectionTitle('${l10n.explanation} (BN)'),
                         TextFormField(
@@ -448,6 +469,7 @@ class _QuizEditScreenState extends State<QuizEditScreen> {
                             fillColor: theme.colorScheme.surfaceContainerHighest,
                           ),
                         ),
+                        AutoTranslateHint(group: _trExplanation, lang: 'bn'),
                         const SizedBox(height: 24),
 
                         // ── Custom Voice Recording ──────────────────────

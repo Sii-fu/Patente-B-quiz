@@ -3079,7 +3079,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminClearFilters.
   ///
   /// In en, this message translates to:
-  /// **'Clear All'**
+  /// **'Clear filters'**
   String get adminClearFilters;
 
   /// No description provided for @adminApplyFilters.
@@ -4093,7 +4093,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminAccessUpdated.
   ///
   /// In en, this message translates to:
-  /// **'Access period updated'**
+  /// **'Access updated'**
   String get adminAccessUpdated;
 
   /// No description provided for @accessExpiredTitle.
@@ -4197,6 +4197,624 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Extend Access'**
   String get adminExtendAccess;
+
+  /// No description provided for @deviceLockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account in use on another phone'**
+  String get deviceLockedTitle;
+
+  /// No description provided for @deviceLockedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This account is already linked to {device}. One account can be used on one phone only. To move it to this phone, contact the admin.'**
+  String deviceLockedMessage(String device);
+
+  /// No description provided for @deviceLockedMessageGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'This account is already linked to another phone. One account can be used on one phone only. To move it to this phone, contact the admin.'**
+  String get deviceLockedMessageGeneric;
+
+  /// No description provided for @deviceReloginTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Please log in again'**
+  String get deviceReloginTitle;
+
+  /// No description provided for @deviceReloginMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'For security, log in again on this phone to continue.'**
+  String get deviceReloginMessage;
+
+  /// No description provided for @deviceDialogOk.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get deviceDialogOk;
+
+  /// No description provided for @adminStudents.
+  ///
+  /// In en, this message translates to:
+  /// **'Students'**
+  String get adminStudents;
+
+  /// No description provided for @adminApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get adminApprove;
+
+  /// No description provided for @adminRenew.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew'**
+  String get adminRenew;
+
+  /// No description provided for @adminFilterExpiring.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiring soon'**
+  String get adminFilterExpiring;
+
+  /// No description provided for @adminSortBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get adminSortBy;
+
+  /// No description provided for @adminSortAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention first'**
+  String get adminSortAttention;
+
+  /// No description provided for @adminSortNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest first'**
+  String get adminSortNewest;
+
+  /// No description provided for @adminSortName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name (A–Z)'**
+  String get adminSortName;
+
+  /// No description provided for @adminSortExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry date'**
+  String get adminSortExpiry;
+
+  /// No description provided for @adminPendingBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} waiting for approval'**
+  String adminPendingBanner(int count);
+
+  /// No description provided for @adminReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get adminReview;
+
+  /// No description provided for @adminJoinedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Joined today'**
+  String get adminJoinedToday;
+
+  /// No description provided for @adminJoinedDaysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'Joined {days} days ago'**
+  String adminJoinedDaysAgo(int days);
+
+  /// No description provided for @adminExpiredDaysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired {days} days ago'**
+  String adminExpiredDaysAgo(int days);
+
+  /// No description provided for @adminExpiresInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires in {days} days'**
+  String adminExpiresInDays(int days);
+
+  /// No description provided for @adminDuration1Month.
+  ///
+  /// In en, this message translates to:
+  /// **'1 month'**
+  String get adminDuration1Month;
+
+  /// No description provided for @adminPickExactDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick an exact date'**
+  String get adminPickExactDate;
+
+  /// No description provided for @adminAccessSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Access'**
+  String get adminAccessSection;
+
+  /// No description provided for @adminDeviceSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked phone'**
+  String get adminDeviceSection;
+
+  /// No description provided for @adminDeviceNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No phone linked yet'**
+  String get adminDeviceNone;
+
+  /// No description provided for @adminDeviceNoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The account links to the first phone that logs in.'**
+  String get adminDeviceNoneHint;
+
+  /// No description provided for @adminDeviceLinkedSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked since'**
+  String get adminDeviceLinkedSince;
+
+  /// No description provided for @adminDeviceLastActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Last active'**
+  String get adminDeviceLastActive;
+
+  /// No description provided for @adminDeviceBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} blocked logins from other phones'**
+  String adminDeviceBlocked(int count);
+
+  /// No description provided for @adminDeviceLastBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Last attempt'**
+  String get adminDeviceLastBlocked;
+
+  /// No description provided for @adminDeviceSharingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tried to log in on another phone'**
+  String get adminDeviceSharingHint;
+
+  /// No description provided for @adminResetDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset phone'**
+  String get adminResetDevice;
+
+  /// No description provided for @adminResetDeviceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset linked phone?'**
+  String get adminResetDeviceTitle;
+
+  /// No description provided for @adminResetDeviceMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will be signed out on the current phone. The next phone that logs in becomes the linked one.'**
+  String adminResetDeviceMessage(String name);
+
+  /// No description provided for @adminDeviceResetDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone reset. The student can log in on a new phone.'**
+  String get adminDeviceResetDone;
+
+  /// No description provided for @adminDeviceResetFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reset the phone. Try again.'**
+  String get adminDeviceResetFailed;
+
+  /// No description provided for @adminCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get adminCall;
+
+  /// No description provided for @adminWhatsApp.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp'**
+  String get adminWhatsApp;
+
+  /// No description provided for @adminCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get adminCopy;
+
+  /// No description provided for @adminCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get adminCopied;
+
+  /// No description provided for @adminCouldNotOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the app'**
+  String get adminCouldNotOpen;
+
+  /// No description provided for @adminNoStudentsInFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'No students in this list right now.'**
+  String get adminNoStudentsInFilter;
+
+  /// No description provided for @adminLoadUsersError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load students. Check the connection and try again.'**
+  String get adminLoadUsersError;
+
+  /// No description provided for @adminUserId.
+  ///
+  /// In en, this message translates to:
+  /// **'User ID'**
+  String get adminUserId;
+
+  /// No description provided for @adminContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact'**
+  String get adminContact;
+
+  /// No description provided for @adminNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get adminNever;
+
+  /// No description provided for @adminAccessUntilLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Access until'**
+  String get adminAccessUntilLabel;
+
+  /// No description provided for @adminRevokeAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke access'**
+  String get adminRevokeAccess;
+
+  /// No description provided for @adminPendingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This student signed up and is waiting for you to approve the course.'**
+  String get adminPendingHint;
+
+  /// No description provided for @autoTranslateItalianHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type in Italian. English and Bangla fill in automatically.'**
+  String get autoTranslateItalianHint;
+
+  /// No description provided for @autoTranslateTranslating.
+  ///
+  /// In en, this message translates to:
+  /// **'Translating from Italian…'**
+  String get autoTranslateTranslating;
+
+  /// No description provided for @autoTranslateDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-translated. Edit it if needed.'**
+  String get autoTranslateDone;
+
+  /// No description provided for @autoTranslateEdited.
+  ///
+  /// In en, this message translates to:
+  /// **'Your text. It won\'t be overwritten.'**
+  String get autoTranslateEdited;
+
+  /// No description provided for @autoTranslateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t translate. Check the connection.'**
+  String get autoTranslateFailed;
+
+  /// No description provided for @autoTranslateEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Fills in when you type the Italian text.'**
+  String get autoTranslateEmpty;
+
+  /// No description provided for @autoTranslateAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate again'**
+  String get autoTranslateAgain;
+
+  /// No description provided for @autoTranslateRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get autoTranslateRetry;
+
+  /// No description provided for @autoTranslateNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate'**
+  String get autoTranslateNow;
+
+  /// No description provided for @adminGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello, {name}'**
+  String adminGreeting(String name);
+
+  /// No description provided for @adminNeedsAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention'**
+  String get adminNeedsAttention;
+
+  /// No description provided for @adminAllClear.
+  ///
+  /// In en, this message translates to:
+  /// **'All caught up. Nothing needs your attention right now.'**
+  String get adminAllClear;
+
+  /// No description provided for @adminAttentionPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for approval'**
+  String get adminAttentionPending;
+
+  /// No description provided for @adminAttentionExpiring.
+  ///
+  /// In en, this message translates to:
+  /// **'Access ends within 14 days'**
+  String get adminAttentionExpiring;
+
+  /// No description provided for @adminAttentionSharing.
+  ///
+  /// In en, this message translates to:
+  /// **'Tried to log in on another phone'**
+  String get adminAttentionSharing;
+
+  /// No description provided for @adminAttentionNoEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions without English text'**
+  String get adminAttentionNoEnglish;
+
+  /// No description provided for @adminAttentionNoBangla.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions without Bangla text'**
+  String get adminAttentionNoBangla;
+
+  /// No description provided for @adminContentOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Content in the app'**
+  String get adminContentOverview;
+
+  /// No description provided for @adminStatChapters.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapters'**
+  String get adminStatChapters;
+
+  /// No description provided for @adminStatCards.
+  ///
+  /// In en, this message translates to:
+  /// **'Theory cards'**
+  String get adminStatCards;
+
+  /// No description provided for @adminStatQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions'**
+  String get adminStatQuestions;
+
+  /// No description provided for @adminStatVideos.
+  ///
+  /// In en, this message translates to:
+  /// **'Videos'**
+  String get adminStatVideos;
+
+  /// No description provided for @adminStatStudents.
+  ///
+  /// In en, this message translates to:
+  /// **'Students'**
+  String get adminStatStudents;
+
+  /// No description provided for @adminFindQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a question'**
+  String get adminFindQuestion;
+
+  /// No description provided for @adminFindQuestionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Words from the question, or its ID'**
+  String get adminFindQuestionHint;
+
+  /// No description provided for @adminFindQuestionIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Search all questions in every chapter. Type at least 2 letters, or a question ID.'**
+  String get adminFindQuestionIntro;
+
+  /// No description provided for @adminSearchNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No questions found'**
+  String get adminSearchNoResults;
+
+  /// No description provided for @adminSearchNoResultsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Try fewer or different words.'**
+  String get adminSearchNoResultsHint;
+
+  /// No description provided for @adminShowingFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing the first {count}. Type more words to narrow down.'**
+  String adminShowingFirst(int count);
+
+  /// No description provided for @adminFilterNoEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'No English'**
+  String get adminFilterNoEnglish;
+
+  /// No description provided for @adminFilterNoBangla.
+  ///
+  /// In en, this message translates to:
+  /// **'No Bangla'**
+  String get adminFilterNoBangla;
+
+  /// No description provided for @adminManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage'**
+  String get adminManage;
+
+  /// No description provided for @adminQuizTheoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quizzes & theory'**
+  String get adminQuizTheoryTitle;
+
+  /// No description provided for @adminQuizTheoryDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapters, theory cards and their questions'**
+  String get adminQuizTheoryDesc;
+
+  /// No description provided for @adminHomework.
+  ///
+  /// In en, this message translates to:
+  /// **'Homework'**
+  String get adminHomework;
+
+  /// No description provided for @adminHomeworkDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Question sets assigned to students'**
+  String get adminHomeworkDesc;
+
+  /// No description provided for @adminStudentsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve, renew access, reset phones'**
+  String get adminStudentsDesc;
+
+  /// No description provided for @adminVideosDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded and live classes'**
+  String get adminVideosDesc;
+
+  /// No description provided for @adminLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load. Check your internet and try again.'**
+  String get adminLoadFailed;
+
+  /// No description provided for @adminCardsAndQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'{cards} theory cards · {questions} questions'**
+  String adminCardsAndQuestions(int cards, int questions);
+
+  /// No description provided for @adminSearchChapters.
+  ///
+  /// In en, this message translates to:
+  /// **'Search chapters'**
+  String get adminSearchChapters;
+
+  /// No description provided for @adminNoMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches your search'**
+  String get adminNoMatches;
+
+  /// No description provided for @adminChapterNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapter {number}'**
+  String adminChapterNumber(int number);
+
+  /// No description provided for @adminNotLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not linked to a card'**
+  String get adminNotLinked;
+
+  /// No description provided for @adminDeleteForever.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get adminDeleteForever;
+
+  /// No description provided for @adminCannotUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'This can\'t be undone.'**
+  String get adminCannotUndo;
+
+  /// No description provided for @adminNewCardIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the card in Italian. English and Bangla fill in automatically and you can change them. You can add a picture or audio afterwards with the card\'s edit button.'**
+  String get adminNewCardIntro;
+
+  /// No description provided for @adminCreateCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Create card'**
+  String get adminCreateCard;
+
+  /// No description provided for @adminCardCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Card {number} created'**
+  String adminCardCreated(int number);
+
+  /// No description provided for @adminAddQuestionsNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Add questions'**
+  String get adminAddQuestionsNow;
+
+  /// No description provided for @adminCreateCardFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t create the card. Check your internet. If it keeps failing, the database update for new cards may not be installed yet.'**
+  String get adminCreateCardFailed;
+
+  /// No description provided for @adminContentSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Content'**
+  String get adminContentSection;
+
+  /// No description provided for @adminTitleSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get adminTitleSection;
 }
 
 class _AppLocalizationsDelegate

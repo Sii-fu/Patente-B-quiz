@@ -9,6 +9,8 @@ import 'quiz_questions_screen.dart';
 import '../../features/admin/services/admin_repository.dart';
 import '../../models/profile.dart';
 import 'edit_theory_card_screen.dart';
+import '../../features/admin/widgets/admin_ui.dart';
+import '../../features/admin/theory/new_theory_card_screen.dart';
 import '../../services/admin_selection_state.dart';
 
 class QuizCardsScreen extends StatefulWidget {
@@ -49,6 +51,56 @@ class _QuizCardsScreenState extends State<QuizCardsScreen> {
     }
   }
 
+  final TextEditingController _searchController = TextEditingController();
+
+  /// Questions per subtopic, shown to admins on each card.
+  Map<int, int> _questionCounts = {};
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadQuestionCounts() async {
+    final subtopicIds = _cards
+        .map((c) => c['subtopic_id'])
+        .whereType<int>()
+        .toList();
+    if (subtopicIds.isEmpty) return;
+    try {
+      final rows = await _supabase
+          .from('questions')
+          .select('subtopic_id')
+          .inFilter('subtopic_id', subtopicIds);
+      final counts = <int, int>{};
+      for (final row in rows) {
+        final id = row['subtopic_id'] as int?;
+        if (id != null) counts[id] = (counts[id] ?? 0) + 1;
+      }
+      if (mounted) setState(() => _questionCounts = counts);
+    } catch (e) {
+      debugPrint('Error loading question counts: $e');
+    }
+  }
+
+  List<Map<String, dynamic>> get _visibleCards {
+    final query = _searchController.text.trim().toLowerCase();
+    if (query.isEmpty) return _cards;
+    return _cards.where((card) {
+      final haystack = [
+        '${card['id'] % 100}',
+        card['title_it'],
+        card['title_en'],
+        card['title_bn'],
+        card['text_it'],
+        card['text_en'],
+        card['text_bn'],
+      ].whereType<String>().join(' ').toLowerCase();
+      return haystack.contains(query);
+    }).toList();
+  }
+
   Future<void> _loadCards() async {
     try {
       setState(() {
@@ -68,6 +120,7 @@ class _QuizCardsScreenState extends State<QuizCardsScreen> {
         _cards = List<Map<String, dynamic>>.from(response);
         _isLoading = false;
       });
+      _loadQuestionCounts();
     } catch (e) {
       setState(() {
         _error = e.toString();
@@ -133,7 +186,57 @@ class _QuizCardsScreenState extends State<QuizCardsScreen> {
           onPressed: () => Navigator.pop(context),
         ),
       ),
+      floatingActionButton: _isAdmin
+          ? FloatingActionButton.extended(
+              onPressed: _addCard,
+              icon: const Icon(Icons.add),
+              label: Text(l10n.adminAddTheoryCard),
+            )
+          : null,
       body: _buildBody(theme, l10n, currentLanguage),
+    );
+  }
+
+  Future<void> _addCard() async {
+    HapticFeedback.selectionClick();
+    final created = await Navigator.push<CreatedTheoryCard>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => NewTheoryCardScreen(
+          chapterId: widget.chapterId,
+          chapterName: widget.chapterName,
+        ),
+      ),
+    );
+    if (created == null || !mounted) return;
+    await _loadCards();
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context)!;
+    final number = created.cardId % 100;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(l10n.adminCardCreated(number)),
+        duration: const Duration(seconds: 8),
+        action: SnackBarAction(
+          label: l10n.adminAddQuestionsNow,
+          onPressed: () {
+            AdminSelectionState.rememberSubtopic(
+              widget.chapterId,
+              created.subtopicId,
+            );
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => QuizQuestionsScreen(
+                  subtopicId: created.subtopicId,
+                  cardTitle: '$number. ${created.title}',
+                  chapterId: widget.chapterId,
+                ),
+              ),
+            ).then((_) => _loadQuestionCounts());
+          },
+        ),
+      ),
     );
   }
 
@@ -205,12 +308,36 @@ class _QuizCardsScreenState extends State<QuizCardsScreen> {
       );
     }
 
+    final cards = _visibleCards;
     return ListView.builder(
-      padding: const EdgeInsets.all(16),
-      itemCount: _cards.length,
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+      itemCount: cards.length + 1,
       itemBuilder: (context, index) {
-        final card = _cards[index];
-        return _buildCardItem(card, theme, currentLanguage);
+        if (index == 0) {
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Column(
+              children: [
+                AdminSearchField(
+                  controller: _searchController,
+                  hint: l10n.adminSearchTheory,
+                  onChanged: (_) => setState(() {}),
+                ),
+                if (cards.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 32),
+                    child: Text(
+                      l10n.adminNoMatches,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          );
+        }
+        return _buildCardItem(cards[index - 1], theme, currentLanguage);
       },
     );
   }
@@ -318,13 +445,11 @@ class _QuizCardsScreenState extends State<QuizCardsScreen> {
                   ),
                   if (_isAdmin)
                     IconButton(
-                      icon: Icon(Icons.edit, size: 20),
+                      icon: const Icon(Icons.edit_outlined),
                       color: theme.colorScheme.primary,
+                      tooltip: l10n.adminEditTheoryCard,
                       onPressed: () => _showEditCardDialog(card, theme),
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(),
                     ),
-                  if (_isAdmin) const SizedBox(width: 8),
                   if (subtopicId != null)
                     Container(
                       padding: const EdgeInsets.symmetric(
@@ -345,7 +470,9 @@ class _QuizCardsScreenState extends State<QuizCardsScreen> {
                           ),
                           const SizedBox(width: 4),
                           Text(
-                            'Quiz',
+                            _isAdmin && _questionCounts.isNotEmpty
+                                ? '${_questionCounts[subtopicId] ?? 0}'
+                                : 'Quiz',
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: theme.colorScheme.primary,
                               fontWeight: FontWeight.w600,
