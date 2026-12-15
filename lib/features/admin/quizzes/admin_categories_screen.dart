@@ -368,7 +368,7 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showEditDialog(),
         icon: const Icon(Icons.add),
-        label: Text(l10n.adminAddCategory),
+        label: Text(l10n.adminAddChapter),
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())

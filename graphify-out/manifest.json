@@ -185,8 +185,8 @@
     "semantic_hash": ""
   },
   "lib/features/admin/quizzes/admin_categories_screen.dart": {
-    "mtime": 1797344707.1781702,
-    "ast_hash": "c21c6bc54a1a622cdb3fa67498025298",
+    "mtime": 1797348704.4323056,
+    "ast_hash": "af33bff14abb0fc4fc3ed33ac9a4bf1c",
     "semantic_hash": ""
   },
   "lib/features/admin/quizzes/admin_questions_screen.dart": {
@@ -365,22 +365,22 @@
     "semantic_hash": ""
   },
   "lib/l10n/app_localizations.dart": {
-    "mtime": 1797345007.8562896,
+    "mtime": 1797345089.3434403,
     "ast_hash": "05a05772c3a960fa79a77f1ff767a9d6",
     "semantic_hash": ""
   },
   "lib/l10n/app_localizations_bn.dart": {
-    "mtime": 1797345007.8152514,
+    "mtime": 1797345089.2883606,
     "ast_hash": "98a7fe6068dea088a6278ab67c8d53fe",
     "semantic_hash": ""
   },
   "lib/l10n/app_localizations_en.dart": {
-    "mtime": 1797345007.8272624,
+    "mtime": 1797345089.3008707,
     "ast_hash": "d113e2fa398e8b4ccc7ebe9fad304694",
     "semantic_hash": ""
   },
   "lib/l10n/app_localizations_it.dart": {
-    "mtime": 1797345007.839778,
+    "mtime": 1797345089.319912,
     "ast_hash": "be4a81ef8647f6352ebf3967946a7555",
     "semantic_hash": ""
   },
@@ -1105,8 +1105,8 @@
     "semantic_hash": ""
   },
   "pubspec.yaml": {
-    "mtime": 1795172376.5654457,
-    "ast_hash": "6a66916d6062c505fdcab257def922d6",
+    "mtime": 1797348704.438838,
+    "ast_hash": "5829f6770789caa7c2b500eb2d3c1f6a",
     "semantic_hash": ""
   },
   "web/index.html": {
@@ -1420,8 +1420,8 @@
     "semantic_hash": ""
   },
   "lib/features/admin/widgets/admin_ui.dart": {
-    "mtime": 1797344560.6936877,
-    "ast_hash": "709e08f685e70ef5890884e489a85bf3",
+    "mtime": 1797348704.431286,
+    "ast_hash": "0997a7fcf0da7cf36df1e2886f6ab442",
     "semantic_hash": ""
   },
   "Database/migrations/2026-12-15_admin_create_theory_card.sql": {

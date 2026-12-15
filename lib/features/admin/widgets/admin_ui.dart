@@ -84,6 +84,14 @@ class AdminSearchField extends StatelessWidget {
             borderRadius: BorderRadius.circular(28),
             borderSide: BorderSide.none,
           ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(28),
+            borderSide: BorderSide.none,
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(28),
+            borderSide: BorderSide(color: scheme.primary, width: 1.5),
+          ),
         ),
       ),
     );
