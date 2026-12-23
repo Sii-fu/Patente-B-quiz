@@ -704,6 +704,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get quizAnswerFalse => 'FALSO';
 
   @override
+  String get quizRightAnswer => 'সঠিক উত্তর';
+
+  @override
   String get quizAnswerCorrect => 'সঠিক!';
 
   @override
@@ -1888,9 +1891,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get quizQuestionNumber => 'প্রশ্ন';
 
   @override
-  String get quizYourAnswer => 'আপনার উত্তর';
-
-  @override
   String get quizResultsBackToTheory => 'থিওরিতে ফিরে যান';
 
   @override
@@ -2124,12 +2124,19 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String deviceLockedMessage(String device) {
-    return 'এই অ্যাকাউন্টটি ইতিমধ্যে $device-এর সাথে যুক্ত। একটি অ্যাকাউন্ট শুধু একটি ফোনে ব্যবহার করা যায়। এই ফোনে আনতে অ্যাডমিনের সাথে যোগাযোগ করুন।';
+    return 'গত ৬ ঘণ্টার মধ্যে এই অ্যাকাউন্টটি $device-এ ব্যবহার করা হয়েছে। একটি অ্যাকাউন্ট একসাথে শুধু একটি ফোনে চলে। ওই ফোনে ৬ ঘণ্টা ব্যবহার না হলে এই ফোনে লগইন করতে পারবেন।';
   }
 
   @override
   String get deviceLockedMessageGeneric =>
-      'এই অ্যাকাউন্টটি ইতিমধ্যে অন্য একটি ফোনের সাথে যুক্ত। একটি অ্যাকাউন্ট শুধু একটি ফোনে ব্যবহার করা যায়। এই ফোনে আনতে অ্যাডমিনের সাথে যোগাযোগ করুন।';
+      'গত ৬ ঘণ্টার মধ্যে এই অ্যাকাউন্টটি অন্য একটি ফোনে ব্যবহার করা হয়েছে। একটি অ্যাকাউন্ট একসাথে শুধু একটি ফোনে চলে। ওই ফোনে ৬ ঘণ্টা ব্যবহার না হলে এই ফোনে লগইন করতে পারবেন।';
+
+  @override
+  String get deviceSwitchLimitTitle => 'অনেকবার ফোন বদলানো হয়েছে';
+
+  @override
+  String get deviceSwitchLimitMessage =>
+      'গত ৭ দিনে এই অ্যাকাউন্টে ৩ বার ফোন বদলানো হয়েছে। কয়েক দিন পরে আবার চেষ্টা করুন, অথবা অ্যাডমিনের সাথে যোগাযোগ করুন।';
 
   @override
   String get deviceReloginTitle => 'আবার লগইন করুন';

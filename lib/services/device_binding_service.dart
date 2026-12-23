@@ -12,14 +12,22 @@ class DeviceCheckResult {
   /// True when this phone may use the account.
   final bool ok;
 
-  /// Server code: bound, same_device, admin, device_mismatch, not_bound,
+  /// Server code: bound, same_device, switched, admin, device_mismatch, not_bound,
   /// unauthenticated, or `error` when the check could not run.
   final String code;
 
   /// Name of the phone the account is linked to (for the lock message).
   final String? boundDeviceName;
 
-  const DeviceCheckResult(this.ok, this.code, {this.boundDeviceName});
+  /// Why a mismatch was refused: in_use or switch_limit.
+  final String? reason;
+
+  const DeviceCheckResult(
+    this.ok,
+    this.code, {
+    this.boundDeviceName,
+    this.reason,
+  });
 
   bool get isMismatch => code == 'device_mismatch';
   bool get isNotBound => code == 'not_bound';
@@ -27,12 +35,13 @@ class DeviceCheckResult {
 
 /// The reason a student was signed out by the device lock, shown once on the
 /// login screen.
-enum DeviceLockNotice { otherDevice, reLogin }
+enum DeviceLockNotice { otherDevice, switchLimit, reLogin }
 
-/// Enforces "one account = one phone".
+/// Enforces "one account = one phone at a time".
 ///
-/// * After a password login, [claim] links the account to this phone, or
-///   refuses when another phone already holds it.
+/// * After a password login, [claim] links the account to this phone. It is
+///   refused while another phone used the account in the last 6 hours, or
+///   after 3 phone changes in 7 days (both limits live in the SQL function).
 /// * On app start and resume, [verify] checks the link without ever creating
 ///   one, so a phone that kept an old session cannot take the account over
 ///   after an admin resets the device.
@@ -146,14 +155,17 @@ class DeviceBindingService {
       ok,
       code,
       boundDeviceName: res['device_name'] as String?,
+      reason: res['reason'] as String?,
     );
   }
 
   /// Signs out after a refusal and remembers why, for the login screen.
   Future<void> signOutForLock(DeviceCheckResult result) async {
-    pendingNotice = result.isMismatch
-        ? DeviceLockNotice.otherDevice
-        : DeviceLockNotice.reLogin;
+    pendingNotice = !result.isMismatch
+        ? DeviceLockNotice.reLogin
+        : result.reason == 'switch_limit'
+        ? DeviceLockNotice.switchLimit
+        : DeviceLockNotice.otherDevice;
     pendingNoticeDeviceName = result.boundDeviceName;
     try {
       await Supabase.instance.client.auth.signOut();

@@ -1444,6 +1444,12 @@ abstract class AppLocalizations {
   /// **'FALSO'**
   String get quizAnswerFalse;
 
+  /// No description provided for @quizRightAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Right answer'**
+  String get quizRightAnswer;
+
   /// No description provided for @quizAnswerCorrect.
   ///
   /// In en, this message translates to:
@@ -3754,12 +3760,6 @@ abstract class AppLocalizations {
   /// **'Question'**
   String get quizQuestionNumber;
 
-  /// No description provided for @quizYourAnswer.
-  ///
-  /// In en, this message translates to:
-  /// **'Your Answer'**
-  String get quizYourAnswer;
-
   /// No description provided for @quizResultsBackToTheory.
   ///
   /// In en, this message translates to:
@@ -4207,14 +4207,26 @@ abstract class AppLocalizations {
   /// No description provided for @deviceLockedMessage.
   ///
   /// In en, this message translates to:
-  /// **'This account is already linked to {device}. One account can be used on one phone only. To move it to this phone, contact the admin.'**
+  /// **'This account was used on {device} in the last 6 hours. One account works on one phone at a time. You can log in here after it has not been used there for 6 hours.'**
   String deviceLockedMessage(String device);
 
   /// No description provided for @deviceLockedMessageGeneric.
   ///
   /// In en, this message translates to:
-  /// **'This account is already linked to another phone. One account can be used on one phone only. To move it to this phone, contact the admin.'**
+  /// **'This account was used on another phone in the last 6 hours. One account works on one phone at a time. You can log in here after it has not been used there for 6 hours.'**
   String get deviceLockedMessageGeneric;
+
+  /// No description provided for @deviceSwitchLimitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many phone changes'**
+  String get deviceSwitchLimitTitle;
+
+  /// No description provided for @deviceSwitchLimitMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This account has already changed phones 3 times in the last 7 days. Try again in a few days, or contact the admin.'**
+  String get deviceSwitchLimitMessage;
 
   /// No description provided for @deviceReloginTitle.
   ///

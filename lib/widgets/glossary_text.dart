@@ -95,9 +95,9 @@ class _GlossaryTextState extends State<GlossaryText> {
         _recognizers.add(recognizer);
 
         var highlightColor = Theme.of(context).colorScheme.primary;
-        if (Theme.of(context).brightness == Brightness.dark &&
-            highlightColor.computeLuminance() < 0.4) {
-          highlightColor = Theme.of(context).colorScheme.primaryContainer;
+        // primary is too dark to read on the dark background.
+        if (Theme.of(context).brightness == Brightness.dark) {
+          highlightColor = Theme.of(context).colorScheme.onPrimaryContainer;
         }
 
         spans.add(TextSpan(

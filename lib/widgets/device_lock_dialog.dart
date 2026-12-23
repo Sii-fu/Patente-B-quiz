@@ -10,26 +10,33 @@ Future<void> showDeviceLockDialog(
   String? deviceName,
 ) {
   final l10n = AppLocalizations.of(context)!;
-  final isOtherDevice = notice == DeviceLockNotice.otherDevice;
   final name = deviceName?.trim();
+  final (icon, title, message) = switch (notice) {
+    DeviceLockNotice.otherDevice => (
+      Icons.phonelink_lock_rounded,
+      l10n.deviceLockedTitle,
+      name == null || name.isEmpty
+          ? l10n.deviceLockedMessageGeneric
+          : l10n.deviceLockedMessage(name),
+    ),
+    DeviceLockNotice.switchLimit => (
+      Icons.phonelink_lock_rounded,
+      l10n.deviceSwitchLimitTitle,
+      l10n.deviceSwitchLimitMessage,
+    ),
+    DeviceLockNotice.reLogin => (
+      Icons.lock_reset_rounded,
+      l10n.deviceReloginTitle,
+      l10n.deviceReloginMessage,
+    ),
+  };
 
   return showDialog<void>(
     context: context,
     builder: (dialogContext) => AlertDialog(
-      icon: Icon(
-        isOtherDevice ? Icons.phonelink_lock_rounded : Icons.lock_reset_rounded,
-        size: 32,
-      ),
-      title: Text(
-        isOtherDevice ? l10n.deviceLockedTitle : l10n.deviceReloginTitle,
-      ),
-      content: Text(
-        isOtherDevice
-            ? (name == null || name.isEmpty
-                  ? l10n.deviceLockedMessageGeneric
-                  : l10n.deviceLockedMessage(name))
-            : l10n.deviceReloginMessage,
-      ),
+      icon: Icon(icon, size: 32),
+      title: Text(title),
+      content: Text(message),
       actions: [
         FilledButton(
           onPressed: () => Navigator.pop(dialogContext),

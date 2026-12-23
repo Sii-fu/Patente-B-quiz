@@ -123,6 +123,10 @@ class _PatenteQuizAppState extends State<PatenteQuizApp>
         DeviceBindingService.instance.claimInProgress) {
       return;
     }
+    // Only a phone on screen counts as in use; a backgrounded app must not
+    // keep the account locked to it.
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    if (lifecycle != null && lifecycle != AppLifecycleState.resumed) return;
     if (Supabase.instance.client.auth.currentSession == null) return;
     final now = DateTime.now();
     if (throttle &&

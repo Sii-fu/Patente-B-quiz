@@ -23,6 +23,7 @@ class CustomQuizScreen extends StatefulWidget {
   final int timeLimit;
   final List<int> selectedTopicIds;
   final bool immediateAnswerFeedback;
+
   /// When provided, questions are used directly without fetching from the network.
   final List<Question>? preloadedQuestions;
 
@@ -46,36 +47,36 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
   final QuizService _quizService = QuizService();
   final TheoryService _theoryService = TheoryService.online();
   final TtsHelper _ttsHelper = TtsHelper();
-  
+
   List<Question> _questions = [];
   final Map<int, bool> _userAnswers = {};
   bool _isLoading = true;
   String? _error;
-  
+
   // Timer
   Timer? _timer;
   int _secondsRemaining = 0;
-  
+
   // Language state
   String _currentQuestionLanguage = 'it';
   int _currentPage = 0;
-  
+
   // Immediate feedback state
   bool _showingFeedback = false;
   bool? _currentAnswerCorrect;
   bool _showExplanation = false;
-  
+
   // Custom audio player state
   AudioPlayer? _audioPlayer;
   bool _isCustomAudioPlaying = false;
   bool _isCustomAudioLoading = false;
   String? _currentCustomAudioUrl;
-  
+
   // Audio player for question TTS audio (from URL)
   AudioPlayer? _ttsAudioPlayer;
   String? _currentTtsAudioUrl;
   Completer<void>? _ttsOperationLock;
-  
+
   // TTS state
   bool _isTtsSpeaking = false;
   String? _playingLanguage; // Track which language is currently playing
@@ -145,7 +146,7 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
         _questions = questions;
         _isLoading = false;
       });
-      
+
       // Scroll to center first question after build
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
@@ -164,7 +165,7 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
 
   Future<void> _submitQuiz() async {
     try {
-      final durationSeconds = widget.hasTimeLimit 
+      final durationSeconds = widget.hasTimeLimit
           ? (widget.timeLimit * 60) - _secondsRemaining
           : 0;
 
@@ -173,8 +174,8 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
         questions: _questions,
         userAnswers: _userAnswers,
         durationSeconds: durationSeconds,
-        selectedTopicIds: widget.selectedTopicIds.isNotEmpty 
-            ? widget.selectedTopicIds 
+        selectedTopicIds: widget.selectedTopicIds.isNotEmpty
+            ? widget.selectedTopicIds
             : null,
       );
 
@@ -188,7 +189,7 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
       }
 
       final correctCount = _questions.length - errorsCount;
-      
+
       // Calculate pass status proportionally (4 errors max for 30 questions)
       final maxAllowedErrors = (_questions.length * 4) ~/ 30;
       final isPassed = errorsCount <= maxAllowedErrors;
@@ -236,9 +237,9 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
 
   void _answerQuestion(int questionIndex, bool selectedTrue) {
     if (_showingFeedback) return; // Prevent multiple answers during feedback
-    
+
     HapticFeedback.mediumImpact();
-    
+
     setState(() {
       _userAnswers[questionIndex] = selectedTrue;
     });
@@ -282,7 +283,7 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
   void _autoSubmitQuiz() {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    
+
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(l10n.quizTimeUp),
@@ -316,11 +317,17 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
                   gradient: AppTheme.primaryGradient,
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(20),
+                  ),
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.help_outline, color: Theme.of(context).colorScheme.onPrimary, size: 32),
+                    Icon(
+                      Icons.help_outline,
+                      color: Theme.of(context).colorScheme.onPrimary,
+                      size: 32,
+                    ),
                     const SizedBox(width: 16),
                     Expanded(
                       child: Text(
@@ -335,7 +342,7 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
                   ],
                 ),
               ),
-              
+
               // Content
               Padding(
                 padding: const EdgeInsets.all(24),
@@ -392,14 +399,15 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
-            Icon(Icons.warning_amber, color: Theme.of(context).colorScheme.tertiary),
+            Icon(
+              Icons.warning_amber,
+              color: Theme.of(context).colorScheme.tertiary,
+            ),
             const SizedBox(width: 12),
             Text(l10n.quizExitTitle),
           ],
         ),
-        content: Text(
-          l10n.quizExitMessage,
-        ),
+        content: Text(l10n.quizExitMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -407,7 +415,9 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+            ),
             child: Text(l10n.quizExit),
           ),
         ],
@@ -471,26 +481,26 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
 
   Future<void> _speakQuestion() async {
     HapticFeedback.mediumImpact();
-    
+
     if (_currentPage >= _questions.length) return;
-    
+
     // Stop custom audio if playing
     if (_isCustomAudioPlaying) {
       await _audioPlayer?.pause();
       await _audioPlayer?.seek(Duration.zero);
       setState(() => _isCustomAudioPlaying = false);
     }
-    
+
     // Toggle off if already speaking
     if (_isTtsSpeaking) {
       await _pauseAndRewind(_ttsAudioPlayer);
       setState(() => _isTtsSpeaking = false);
       return;
     }
-    
+
     final question = _questions[_currentPage];
     final audioUrl = question.getAudioUrl(_currentQuestionLanguage);
-    
+
     // Try to play from URL first, fall back to TTS if no URL available
     if (audioUrl != null && audioUrl.isNotEmpty) {
       await _playAudioFromUrl(audioUrl);
@@ -498,7 +508,11 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
       // Fallback to device TTS
       final text = question.getText(_currentQuestionLanguage);
       setState(() => _isTtsSpeaking = true);
-      await _ttsHelper.speak(text, _currentQuestionLanguage, awaitCompletion: true);
+      await _ttsHelper.speak(
+        text,
+        _currentQuestionLanguage,
+        awaitCompletion: true,
+      );
       if (mounted) {
         setState(() => _isTtsSpeaking = false);
       }
@@ -558,7 +572,9 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
 
     await _ensureTtsAudioPlayerInitialized();
     await _runTtsOperation(() async {
-      if (_currentTtsAudioUrl == audioUrl && _ttsAudioPlayer!.audioSource != null) return;
+      if (_currentTtsAudioUrl == audioUrl &&
+          _ttsAudioPlayer!.audioSource != null)
+        return;
       try {
         await _ttsAudioPlayer!.setUrl(audioUrl);
         _currentTtsAudioUrl = audioUrl;
@@ -567,14 +583,15 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
       }
     });
   }
-  
+
   Future<void> _playAudioFromUrl(String audioUrl) async {
     await _ensureTtsAudioPlayerInitialized();
-    
+
     try {
       setState(() => _isTtsSpeaking = true);
       await _runTtsOperation(() async {
-        if (_currentTtsAudioUrl != audioUrl || _ttsAudioPlayer!.audioSource == null) {
+        if (_currentTtsAudioUrl != audioUrl ||
+            _ttsAudioPlayer!.audioSource == null) {
           debugPrint('🎧 Loading audio from URL: $audioUrl');
           await _ttsAudioPlayer!.setUrl(audioUrl);
           _currentTtsAudioUrl = audioUrl;
@@ -588,12 +605,16 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
         _isTtsSpeaking = false;
         _playingLanguage = null;
       });
-      
+
       // Fallback to device TTS on error
       final question = _questions[_currentPage];
       final text = question.getText(_currentQuestionLanguage);
       setState(() => _isTtsSpeaking = true);
-      await _ttsHelper.speak(text, _currentQuestionLanguage, awaitCompletion: true);
+      await _ttsHelper.speak(
+        text,
+        _currentQuestionLanguage,
+        awaitCompletion: true,
+      );
       if (mounted) {
         setState(() {
           _isTtsSpeaking = false;
@@ -605,12 +626,12 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
 
   Future<void> _toggleCustomAudio() async {
     HapticFeedback.mediumImpact();
-    
+
     if (_currentPage >= _questions.length) return;
-    
+
     final question = _questions[_currentPage];
     final audioUrl = question.explanationAudioUrl;
-    
+
     // Check if audio is available
     if (audioUrl == null || audioUrl.isEmpty) {
       if (mounted) {
@@ -623,17 +644,17 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
       }
       return;
     }
-    
+
     // Stop TTS if speaking
     if (_isTtsSpeaking) {
       _ttsHelper.stop();
       setState(() => _isTtsSpeaking = false);
     }
-    
+
     // Initialize audio player if needed
     if (_audioPlayer == null) {
       _audioPlayer = AudioPlayer();
-      
+
       _audioPlayer!.playerStateStream.listen((state) {
         if (mounted) {
           setState(() {
@@ -642,7 +663,7 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
           });
         }
       });
-      
+
       _audioPlayer!.processingStateStream.listen((state) {
         if (mounted) {
           setState(() {
@@ -655,7 +676,7 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
         }
       });
     }
-    
+
     try {
       if (_isCustomAudioPlaying) {
         await _audioPlayer!.pause();
@@ -673,18 +694,18 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
       debugPrint('❌ Audio playback error: $e');
       setState(() => _isCustomAudioLoading = false);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error playing audio: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error playing audio: $e')));
       }
     }
   }
 
   Future<void> _playLanguageAudio(String languageCode) async {
     HapticFeedback.mediumImpact();
-    
+
     if (_currentPage >= _questions.length) return;
-    
+
     // If already playing this exact language, stop it
     if (_isTtsSpeaking && _playingLanguage == languageCode) {
       await _pauseAndRewind(_ttsAudioPlayer);
@@ -694,7 +715,7 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
       });
       return;
     }
-    
+
     // Stop any currently playing audio
     if (_isTtsSpeaking) {
       await _pauseAndRewind(_ttsAudioPlayer);
@@ -704,16 +725,16 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
       setState(() => _isCustomAudioPlaying = false);
     }
     await _preloadCurrentQuestionAudio(languageCode: languageCode);
-    
+
     // DO NOT change _currentQuestionLanguage - only play audio
     // Track which language is playing for UI feedback
     setState(() => _playingLanguage = languageCode);
-    
+
     final question = _questions[_currentPage];
     final audioUrl = question.getAudioUrl(languageCode);
-    
+
     debugPrint('🎵 Playing audio for language: $languageCode, URL: $audioUrl');
-    
+
     // Try to play from URL first, fall back to TTS if no URL available
     if (audioUrl != null && audioUrl.isNotEmpty) {
       await _playAudioFromUrl(audioUrl);
@@ -731,14 +752,14 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
       }
     }
   }
-  
+
   // Reset audio player when changing questions
   Future<void> _resetAudioPlayer() async {
     await _pauseAndRewind(_audioPlayer);
     _isCustomAudioPlaying = false;
     _isCustomAudioLoading = false;
     _currentCustomAudioUrl = null;
-    
+
     // Also reset TTS audio player
     await _pauseAndRewind(_ttsAudioPlayer);
     _isTtsSpeaking = false;
@@ -754,16 +775,19 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
 
   void _scrollToCurrentQuestion(int index) {
     if (!_questionNumbersScrollController.hasClients) return;
-    
+
     // Calculate the position to center the current question
     // Each circle is 34px wide + 8px margin = 42px total
     final itemWidth = 42.0;
     final screenWidth = MediaQuery.of(context).size.width;
     final centerOffset = (screenWidth / 2) - (itemWidth / 2);
     final targetScroll = (index * itemWidth) - centerOffset;
-    
+
     _questionNumbersScrollController.animateTo(
-      targetScroll.clamp(0.0, _questionNumbersScrollController.position.maxScrollExtent),
+      targetScroll.clamp(
+        0.0,
+        _questionNumbersScrollController.position.maxScrollExtent,
+      ),
       duration: const Duration(milliseconds: 300),
       curve: Curves.easeInOut,
     );
@@ -771,11 +795,11 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
 
   void _showTranslationDialog() {
     if (_currentPage >= _questions.length) return;
-    
+
     final question = _questions[_currentPage];
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
-    
+
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
@@ -807,7 +831,7 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
               ],
             ),
             const SizedBox(height: 20),
-            
+
             // Scrollable content
             Expanded(
               child: SingleChildScrollView(
@@ -820,14 +844,20 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
                       decoration: BoxDecoration(
                         color: theme.colorScheme.surfaceContainerLow,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: theme.colorScheme.outlineVariant),
+                        border: Border.all(
+                          color: theme.colorScheme.outlineVariant,
+                        ),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
                             children: [
-                              Icon(Icons.language, color: theme.colorScheme.primary, size: 20),
+                              Icon(
+                                Icons.language,
+                                color: theme.colorScheme.primary,
+                                size: 20,
+                              ),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
@@ -855,31 +885,34 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
                           const SizedBox(height: 8),
                           Text(
                             question.getText('en'),
-                            style: const TextStyle(
-                              fontSize: 15,
-                              height: 1.5,
-                            ),
+                            style: const TextStyle(fontSize: 15, height: 1.5),
                           ),
                         ],
                       ),
                     ),
-                    
+
                     const SizedBox(height: 16),
-                    
+
                     // Bangla Translation
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
                         color: theme.colorScheme.surfaceContainerLow,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: theme.colorScheme.outlineVariant),
+                        border: Border.all(
+                          color: theme.colorScheme.outlineVariant,
+                        ),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
                             children: [
-                              Icon(Icons.language, color: theme.colorScheme.primary, size: 20),
+                              Icon(
+                                Icons.language,
+                                color: theme.colorScheme.primary,
+                                size: 20,
+                              ),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
@@ -907,15 +940,12 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
                           const SizedBox(height: 8),
                           Text(
                             question.getText('bn'),
-                            style: const TextStyle(
-                              fontSize: 15,
-                              height: 1.5,
-                            ),
+                            style: const TextStyle(fontSize: 15, height: 1.5),
                           ),
                         ],
                       ),
                     ),
-                    
+
                     const SizedBox(height: 20),
                   ],
                 ),
@@ -948,7 +978,10 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
                 },
                 borderRadius: BorderRadius.circular(20),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     color: isSelected
                         ? theme.colorScheme.primary
@@ -1030,10 +1063,15 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
                       ),
                       Expanded(
                         child: subtopicId == null
-                            ? _buildTheorySheetEmpty(l10n, theme, scrollController)
+                            ? _buildTheorySheetEmpty(
+                                l10n,
+                                theme,
+                                scrollController,
+                              )
                             : FutureBuilder<List<TheoryCard>>(
-                                future:
-                                    _theoryService.getCardsForSubtopic(subtopicId),
+                                future: _theoryService.getCardsForSubtopic(
+                                  subtopicId,
+                                ),
                                 builder: (context, snapshot) {
                                   if (snapshot.connectionState ==
                                       ConnectionState.waiting) {
@@ -1062,43 +1100,57 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
 
                                   return ListView.separated(
                                     controller: scrollController,
-                                    padding:
-                                        const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                                    padding: const EdgeInsets.fromLTRB(
+                                      20,
+                                      0,
+                                      20,
+                                      24,
+                                    ),
                                     itemCount: cards.length,
                                     separatorBuilder: (_, __) =>
                                         const SizedBox(height: 16),
                                     itemBuilder: (context, index) {
                                       final card = cards[index];
-                                      final title =
-                                          card.getLocalizedTitle(sheetLanguage);
-                                      final text =
-                                          card.getLocalizedText(sheetLanguage);
+                                      final title = card.getLocalizedTitle(
+                                        sheetLanguage,
+                                      );
+                                      final text = card.getLocalizedText(
+                                        sheetLanguage,
+                                      );
 
                                       return Container(
                                         padding: const EdgeInsets.all(16),
                                         decoration: BoxDecoration(
                                           color: theme
-                                              .colorScheme.surfaceContainerLow,
-                                          borderRadius: BorderRadius.circular(16),
+                                              .colorScheme
+                                              .surfaceContainerLow,
+                                          borderRadius: BorderRadius.circular(
+                                            16,
+                                          ),
                                           border: Border.all(
-                                            color:
-                                                theme.colorScheme.outlineVariant,
+                                            color: theme
+                                                .colorScheme
+                                                .outlineVariant,
                                           ),
                                         ),
                                         child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
                                           children: [
                                             if (title != null &&
                                                 title.trim().isNotEmpty)
                                               Text(
                                                 title,
                                                 style: theme
-                                                    .textTheme.titleMedium
+                                                    .textTheme
+                                                    .titleMedium
                                                     ?.copyWith(
-                                                  fontWeight: FontWeight.bold,
-                                                  color: theme
-                                                      .colorScheme.onSurface,
-                                                ),
+                                                      fontWeight:
+                                                          FontWeight.bold,
+                                                      color: theme
+                                                          .colorScheme
+                                                          .onSurface,
+                                                    ),
                                               ),
                                             if (title != null &&
                                                 title.trim().isNotEmpty)
@@ -1107,10 +1159,11 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
                                               text: text,
                                               style: theme.textTheme.bodyLarge
                                                   ?.copyWith(
-                                                color:
-                                                    theme.colorScheme.onSurface,
-                                                height: 1.5,
-                                              ),
+                                                    color: theme
+                                                        .colorScheme
+                                                        .onSurface,
+                                                    height: 1.5,
+                                                  ),
                                             ),
                                           ],
                                         ),
@@ -1156,8 +1209,11 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
       controller: scrollController,
       children: [
         const SizedBox(height: 12),
-        Icon(Icons.menu_book_outlined,
-            size: 48, color: theme.colorScheme.outline),
+        Icon(
+          Icons.menu_book_outlined,
+          size: 48,
+          color: theme.colorScheme.outline,
+        ),
         const SizedBox(height: 12),
         Text(
           l10n.theoryCardListEmpty,
@@ -1217,7 +1273,11 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.error_outline, color: theme.colorScheme.onPrimary, size: 80),
+                Icon(
+                  Icons.error_outline,
+                  color: theme.colorScheme.onPrimary,
+                  size: 80,
+                ),
                 const SizedBox(height: 24),
                 Text(
                   _error ?? l10n.quizNoQuestions,
@@ -1236,7 +1296,10 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
                   style: FilledButton.styleFrom(
                     backgroundColor: theme.colorScheme.onPrimary,
                     foregroundColor: theme.colorScheme.primary,
-                    padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 32,
+                      vertical: 16,
+                    ),
                   ),
                 ),
               ],
@@ -1254,13 +1317,14 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
         children: [
           // ============= TOP BAR WITH GRADIENT =============
           Container(
-            decoration: BoxDecoration(
-              gradient: AppTheme.primaryGradient,
-            ),
+            decoration: BoxDecoration(gradient: AppTheme.primaryGradient),
             child: SafeArea(
               bottom: false,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
                 child: Row(
                   children: [
                     // Back Button
@@ -1276,9 +1340,9 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
                         ),
                       ),
                     ),
-                    
+
                     const Spacer(),
-                    
+
                     // Timer (centered)
                     if (widget.hasTimeLimit)
                       Text(
@@ -1291,9 +1355,9 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                    
+
                     const Spacer(),
-                    
+
                     // Submit Button (FINE)
                     InkWell(
                       onTap: _showSubmitConfirmation,
@@ -1345,21 +1409,26 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
               itemBuilder: (context, index) {
                 final isAnswered = _userAnswers.containsKey(index);
                 final isCurrent = index == _currentPage;
-                
+
                 Color backgroundColor = theme.colorScheme.surface;
                 Color borderColor = theme.colorScheme.primary;
                 Color textColor = theme.colorScheme.primary;
-                
+
                 if (widget.immediateAnswerFeedback && isAnswered) {
-                  final isCorrect = _userAnswers[index] == _questions[index].isTrue;
-                  backgroundColor = isCorrect ? AppTheme.successGreen : AppTheme.errorRed;
-                  borderColor = isCorrect ? AppTheme.successGreen : AppTheme.errorRed;
+                  final isCorrect =
+                      _userAnswers[index] == _questions[index].isTrue;
+                  backgroundColor = isCorrect
+                      ? AppTheme.successGreen
+                      : AppTheme.errorRed;
+                  borderColor = isCorrect
+                      ? AppTheme.successGreen
+                      : AppTheme.errorRed;
                   textColor = Colors.white;
                 } else if (isAnswered) {
                   backgroundColor = theme.colorScheme.primary;
                   textColor = Colors.white;
                 }
-                
+
                 return GestureDetector(
                   onTap: () {
                     _pageController.animateToPage(
@@ -1376,7 +1445,9 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
                       color: backgroundColor,
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: isCurrent ? borderColor : borderColor.withOpacity(0.5),
+                        color: isCurrent
+                            ? borderColor
+                            : borderColor.withOpacity(0.5),
                         width: isCurrent ? 3 : 2,
                       ),
                     ),
@@ -1386,7 +1457,9 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
                         style: TextStyle(
                           color: textColor,
                           fontSize: 14,
-                          fontWeight: isCurrent ? FontWeight.bold : FontWeight.w600,
+                          fontWeight: isCurrent
+                              ? FontWeight.bold
+                              : FontWeight.w600,
                         ),
                       ),
                     ),
@@ -1410,14 +1483,16 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
                   if (_isTtsSpeaking) {
                     _ttsHelper.stop();
                   }
-                  
+
                   setState(() {
                     _currentPage = index;
                     _isTtsSpeaking = false;
                     // Keep feedback visible if question was already answered in immediate mode
-                    if (widget.immediateAnswerFeedback && _userAnswers.containsKey(index)) {
+                    if (widget.immediateAnswerFeedback &&
+                        _userAnswers.containsKey(index)) {
                       _showingFeedback = true;
-                      _currentAnswerCorrect = _userAnswers[index] == _questions[index].isTrue;
+                      _currentAnswerCorrect =
+                          _userAnswers[index] == _questions[index].isTrue;
                       _showExplanation = true; // Auto-show explanation from DB
                     } else {
                       _showingFeedback = false;
@@ -1447,16 +1522,18 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
                             crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
                               const SizedBox(height: 20),
-                              
+
                               // Images Section
-                              if (subtopic?.imageUrl != null || question.imageUrl != null)
+                              if (subtopic?.imageUrl != null ||
+                                  question.imageUrl != null)
                                 _buildImageSection(question, subtopic),
-                              
+
                               const SizedBox(height: 24),
 
                               // Question Text
                               DefaultTextStyle(
-                                style: theme.textTheme.bodyLarge?.copyWith(
+                                style:
+                                    theme.textTheme.bodyLarge?.copyWith(
                                       fontSize: 18,
                                       height: 1.5,
                                       fontWeight: FontWeight.w500,
@@ -1470,7 +1547,9 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
                                     ),
                                 textAlign: TextAlign.center,
                                 child: GlossaryText(
-                                  text: question.getText(_currentQuestionLanguage),
+                                  text: question.getText(
+                                    _currentQuestionLanguage,
+                                  ),
                                 ),
                               ),
 
@@ -1484,20 +1563,25 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
                                   GestureDetector(
                                     onTap: _speakQuestion,
                                     child: AnimatedContainer(
-                                      duration: const Duration(milliseconds: 200),
+                                      duration: const Duration(
+                                        milliseconds: 200,
+                                      ),
                                       width: 56,
                                       height: 56,
                                       decoration: BoxDecoration(
                                         shape: BoxShape.circle,
-                                        color: _isTtsSpeaking 
-                                            ? theme.colorScheme.primary 
-                                            : theme.colorScheme.primary.withOpacity(0.1),
+                                        color: _isTtsSpeaking
+                                            ? theme.colorScheme.primary
+                                            : theme.colorScheme.primary
+                                                  .withOpacity(0.1),
                                       ),
                                       child: Icon(
-                                        _isTtsSpeaking ? Icons.pause : Icons.volume_up,
+                                        _isTtsSpeaking
+                                            ? Icons.pause
+                                            : Icons.volume_up,
                                         size: 28,
-                                        color: _isTtsSpeaking 
-                                            ? Colors.white 
+                                        color: _isTtsSpeaking
+                                            ? Colors.white
                                             : theme.colorScheme.primary,
                                       ),
                                     ),
@@ -1507,33 +1591,50 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
                                   GestureDetector(
                                     onTap: _toggleCustomAudio,
                                     child: AnimatedContainer(
-                                      duration: const Duration(milliseconds: 200),
+                                      duration: const Duration(
+                                        milliseconds: 200,
+                                      ),
                                       width: 56,
                                       height: 56,
                                       decoration: BoxDecoration(
                                         shape: BoxShape.circle,
-                                        color: _isCustomAudioPlaying 
-                                            ? AppTheme.successGreen 
-                                            : (question.explanationAudioUrl != null && question.explanationAudioUrl!.isNotEmpty)
-                                                ? AppTheme.successGreen.withOpacity(0.1)
-                                                : Colors.grey.withOpacity(0.1),
+                                        color: _isCustomAudioPlaying
+                                            ? AppTheme.successGreen
+                                            : (question.explanationAudioUrl !=
+                                                      null &&
+                                                  question
+                                                      .explanationAudioUrl!
+                                                      .isNotEmpty)
+                                            ? AppTheme.successGreen.withOpacity(
+                                                0.1,
+                                              )
+                                            : Colors.grey.withOpacity(0.1),
                                       ),
                                       child: _isCustomAudioLoading
                                           ? Padding(
                                               padding: const EdgeInsets.all(14),
                                               child: CircularProgressIndicator(
                                                 strokeWidth: 2.5,
-                                                valueColor: AlwaysStoppedAnimation(AppTheme.successGreen),
+                                                valueColor:
+                                                    AlwaysStoppedAnimation(
+                                                      AppTheme.successGreen,
+                                                    ),
                                               ),
                                             )
                                           : Icon(
-                                              _isCustomAudioPlaying ? Icons.stop : Icons.record_voice_over,
+                                              _isCustomAudioPlaying
+                                                  ? Icons.stop
+                                                  : Icons.record_voice_over,
                                               size: 28,
-                                              color: _isCustomAudioPlaying 
-                                                  ? Colors.white 
-                                                  : (question.explanationAudioUrl != null && question.explanationAudioUrl!.isNotEmpty)
-                                                      ? AppTheme.successGreen
-                                                      : Colors.grey,
+                                              color: _isCustomAudioPlaying
+                                                  ? Colors.white
+                                                  : (question.explanationAudioUrl !=
+                                                            null &&
+                                                        question
+                                                            .explanationAudioUrl!
+                                                            .isNotEmpty)
+                                                  ? AppTheme.successGreen
+                                                  : Colors.grey,
                                             ),
                                     ),
                                   ),
@@ -1543,21 +1644,33 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
                               const SizedBox(height: 32),
 
                               // Immediate Feedback Card (show if answered in immediate mode)
-                              if (widget.immediateAnswerFeedback && isAnswered && _currentAnswerCorrect != null)
+                              if (widget.immediateAnswerFeedback &&
+                                  isAnswered &&
+                                  _currentAnswerCorrect != null)
                                 Align(
                                   alignment: Alignment.center,
                                   child: Padding(
-                                    padding: const EdgeInsets.only(bottom: 120.0, left: 16, right: 16),
+                                    padding: const EdgeInsets.only(
+                                      bottom: 120.0,
+                                      left: 16,
+                                      right: 16,
+                                    ),
                                     child: Container(
                                       width: double.infinity,
                                       padding: const EdgeInsets.all(24),
                                       decoration: BoxDecoration(
                                         color: _currentAnswerCorrect!
-                                            ? AppTheme.successGreen.withValues(alpha: 0.1)
-                                            : AppTheme.errorRed.withValues(alpha: 0.1),
+                                            ? AppTheme.successGreen.withValues(
+                                                alpha: 0.1,
+                                              )
+                                            : AppTheme.errorRed.withValues(
+                                                alpha: 0.1,
+                                              ),
                                         borderRadius: BorderRadius.circular(16),
                                         border: Border.all(
-                                          color: _currentAnswerCorrect! ? AppTheme.successGreen : AppTheme.errorRed,
+                                          color: _currentAnswerCorrect!
+                                              ? AppTheme.successGreen
+                                              : AppTheme.errorRed,
                                           width: 2,
                                         ),
                                       ),
@@ -1567,54 +1680,105 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
                                           Row(
                                             children: [
                                               Icon(
-                                                _currentAnswerCorrect! ? Icons.check_circle : Icons.cancel,
-                                                color: _currentAnswerCorrect! ? AppTheme.successGreen : AppTheme.errorRed,
+                                                _currentAnswerCorrect!
+                                                    ? Icons.check_circle
+                                                    : Icons.cancel,
+                                                color: _currentAnswerCorrect!
+                                                    ? AppTheme.successGreen
+                                                    : AppTheme.errorRed,
                                                 size: 48,
                                               ),
                                               const SizedBox(width: 12),
                                               Expanded(
-                                                child: Text(
-                                                  _currentAnswerCorrect! ? l10n.quizAnswerCorrect : l10n.quizAnswerIncorrect,
-                                                  style: TextStyle(
-                                                    fontSize: 20,
-                                                    fontWeight: FontWeight.bold,
-                                                    color: _currentAnswerCorrect! ? AppTheme.successGreen : AppTheme.errorRed,
-                                                  ),
+                                                child: Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    Text(
+                                                      _currentAnswerCorrect!
+                                                          ? l10n.quizAnswerCorrect
+                                                          : l10n.quizAnswerIncorrect,
+                                                      style: TextStyle(
+                                                        fontSize: 20,
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                        color:
+                                                            _currentAnswerCorrect!
+                                                            ? AppTheme
+                                                                  .successGreen
+                                                            : AppTheme.errorRed,
+                                                      ),
+                                                    ),
+                                                    const SizedBox(height: 4),
+                                                    _buildRightAnswerLine(
+                                                      context,
+                                                    ),
+                                                  ],
                                                 ),
                                               ),
                                               FilledButton(
-                                                onPressed: _continueAfterFeedback,
+                                                onPressed:
+                                                    _continueAfterFeedback,
                                                 style: FilledButton.styleFrom(
-                                                  backgroundColor: _currentAnswerCorrect! ? AppTheme.successGreen : AppTheme.errorRed,
-                                                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                                                  backgroundColor: theme
+                                                      .colorScheme
+                                                      .inverseSurface,
+                                                  foregroundColor: theme
+                                                      .colorScheme
+                                                      .onInverseSurface,
+                                                  padding:
+                                                      const EdgeInsets.symmetric(
+                                                        horizontal: 20,
+                                                        vertical: 12,
+                                                      ),
                                                 ),
                                                 child: Text(l10n.quizContinue),
                                               ),
                                             ],
                                           ),
                                           // Explanation area (below main row)
-                                          if ((_questions[_currentPage].getExplanation(_currentQuestionLanguage) ?? '').isNotEmpty) ...[
+                                          if ((_questions[_currentPage]
+                                                      .getExplanation(
+                                                        _currentQuestionLanguage,
+                                                      ) ??
+                                                  '')
+                                              .isNotEmpty) ...[
                                             const SizedBox(height: 12),
                                             Row(
                                               children: [
                                                 TextButton.icon(
                                                   onPressed: () {
                                                     setState(() {
-                                                      _showExplanation = !_showExplanation;
+                                                      _showExplanation =
+                                                          !_showExplanation;
                                                     });
                                                   },
-                                                  icon: Icon(_showExplanation ? Icons.expand_less : Icons.expand_more),
-                                                  label: Text(_showExplanation ? l10n.quizHideExplanation : l10n.quizShowExplanation),
+                                                  icon: Icon(
+                                                    _showExplanation
+                                                        ? Icons.expand_less
+                                                        : Icons.expand_more,
+                                                  ),
+                                                  label: Text(
+                                                    _showExplanation
+                                                        ? l10n.quizHideExplanation
+                                                        : l10n.quizShowExplanation,
+                                                  ),
                                                 ),
                                                 const SizedBox(width: 8),
                                                 if (_showExplanation)
                                                   Expanded(
                                                     child: Text(
-                                                      _questions[_currentPage].getExplanation(_currentQuestionLanguage) ?? '',
+                                                      _questions[_currentPage]
+                                                              .getExplanation(
+                                                                _currentQuestionLanguage,
+                                                              ) ??
+                                                          '',
                                                       style: TextStyle(
                                                         fontSize: 15,
                                                         height: 1.4,
-                                                        color: theme.colorScheme.onSurface,
+                                                        color: theme
+                                                            .colorScheme
+                                                            .onSurface,
                                                       ),
                                                     ),
                                                   ),
@@ -1627,50 +1791,62 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
                                   ),
                                 ),
                               // Bottom Info Row
-                              if (!widget.immediateAnswerFeedback || !_showingFeedback)
+                              if (!widget.immediateAnswerFeedback ||
+                                  !_showingFeedback)
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     // Theory icon (placeholder)
                                     InkWell(
-                                      onTap: () => _showRelatedTheoryCardSheet(question),
+                                      onTap: () =>
+                                          _showRelatedTheoryCardSheet(question),
                                       borderRadius: BorderRadius.circular(20),
                                       child: Padding(
                                         padding: const EdgeInsets.all(4),
                                         child: Icon(
                                           Icons.menu_book_outlined,
-                                          color: theme.colorScheme.onSurfaceVariant,
+                                          color: theme
+                                              .colorScheme
+                                              .onSurfaceVariant,
                                           size: 28,
                                         ),
                                       ),
                                     ),
-                                    
+
                                     // Question counter
                                     Text(
                                       '${_currentPage + 1} ${l10n.quizSubmitOutOf} ${_questions.length}',
                                       style: TextStyle(
                                         fontSize: 16,
-                                        color: theme.colorScheme.onSurfaceVariant,
+                                        color:
+                                            theme.colorScheme.onSurfaceVariant,
                                         fontWeight: FontWeight.w500,
                                       ),
                                     ),
-                                    
+
                                     // Translation button
                                     Row(
                                       children: [
                                         InkWell(
                                           onTap: () {},
-                                          borderRadius: BorderRadius.circular(8),
+                                          borderRadius: BorderRadius.circular(
+                                            8,
+                                          ),
                                           child: Icon(
                                             Icons.expand_more,
-                                            color: theme.colorScheme.onSurfaceVariant,
+                                            color: theme
+                                                .colorScheme
+                                                .onSurfaceVariant,
                                             size: 28,
                                           ),
                                         ),
                                         const SizedBox(width: 8),
                                         InkWell(
                                           onTap: _showTranslationDialog,
-                                          borderRadius: BorderRadius.circular(8),
+                                          borderRadius: BorderRadius.circular(
+                                            8,
+                                          ),
                                           child: Icon(
                                             Icons.translate,
                                             color: theme.colorScheme.primary,
@@ -1687,45 +1863,53 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
                       ),
 
                       // ============= BOTTOM ANSWER BUTTONS =============
-                      // Hide buttons if already answered in immediate feedback mode
-                      if (!(widget.immediateAnswerFeedback && isAnswered))
-                        Container(
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.surface,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.05),
-                                blurRadius: 10,
-                                offset: const Offset(0, -2),
+                      // In immediate feedback mode the buttons stay visible but locked
+                      // after answering, so the user can see which answer they picked.
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.surface,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.05),
+                              blurRadius: 10,
+                              offset: const Offset(0, -2),
+                            ),
+                          ],
+                        ),
+                        child: SafeArea(
+                          top: false,
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: _buildBottomAnswerButton(
+                                  context: context,
+                                  answer: true,
+                                  selectedAnswer: selectedAnswer,
+                                  onTap:
+                                      (widget.immediateAnswerFeedback &&
+                                          isAnswered)
+                                      ? null
+                                      : () => _answerQuestion(index, true),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: _buildBottomAnswerButton(
+                                  context: context,
+                                  answer: false,
+                                  selectedAnswer: selectedAnswer,
+                                  onTap:
+                                      (widget.immediateAnswerFeedback &&
+                                          isAnswered)
+                                      ? null
+                                      : () => _answerQuestion(index, false),
+                                ),
                               ),
                             ],
                           ),
-                          child: SafeArea(
-                            top: false,
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: _buildBottomAnswerButton(
-                                    context: context,
-                                    label: l10n.quizAnswerTrue,
-                                    isSelected: isAnswered && selectedAnswer == true,
-                                    onTap: () => _answerQuestion(index, true),
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: _buildBottomAnswerButton(
-                                    context: context,
-                                    label: l10n.quizAnswerFalse,
-                                    isSelected: isAnswered && selectedAnswer == false,
-                                    onTap: () => _answerQuestion(index, false),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
                         ),
+                      ),
                     ],
                   );
                 },
@@ -1739,7 +1923,7 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
 
   Widget _buildImageSection(Question question, dynamic subtopic) {
     List<Widget> images = [];
-    
+
     if (subtopic?.imageUrl != null) {
       images.add(
         Expanded(
@@ -1753,16 +1937,14 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
         ),
       );
     }
-    
+
     if (question.imageUrl != null) {
       final l10n = AppLocalizations.of(context)!;
       images.add(
         Expanded(
           child: GestureDetector(
-            onTap: () => _showImageDialog(
-              question.imageUrl!,
-              l10n.quizQuestionImage,
-            ),
+            onTap: () =>
+                _showImageDialog(question.imageUrl!, l10n.quizQuestionImage),
             child: _buildImageCard(question.imageUrl!),
           ),
         ),
@@ -1814,9 +1996,8 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
           fit: BoxFit.contain,
           width: double.infinity,
           height: double.infinity,
-          placeholder: (context, url) => const Center(
-            child: CircularProgressIndicator(strokeWidth: 2),
-          ),
+          placeholder: (context, url) =>
+              const Center(child: CircularProgressIndicator(strokeWidth: 2)),
           errorWidget: (context, url, error) => Center(
             child: Icon(
               Icons.image_not_supported,
@@ -1829,12 +2010,73 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
     );
   }
 
+  /// VERO is always green and FALSO always red, right or wrong. The green is
+  /// dark enough for white text.
+  static Color _answerColor(bool answer) =>
+      answer ? const Color(0xFF2E7D32) : AppTheme.errorRed;
+
+  /// "Right answer" followed by a VERO (green) / FALSO (red) tag.
+  Widget _buildRightAnswerLine(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Wrap(
+      spacing: 8,
+      runSpacing: 4,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(
+          l10n.quizRightAnswer,
+          style: TextStyle(
+            fontSize: 14,
+            color: Theme.of(context).colorScheme.onSurface,
+          ),
+        ),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+          decoration: BoxDecoration(
+            color: _answerColor(_questions[_currentPage].isTrue),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Text(
+            _questions[_currentPage].isTrue
+                ? l10n.quizAnswerTrue
+                : l10n.quizAnswerFalse,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildBottomAnswerButton({
     required BuildContext context,
-    required String label,
-    required bool isSelected,
-    required VoidCallback onTap,
+    required bool answer,
+    required bool? selectedAnswer,
+    required VoidCallback? onTap,
   }) {
+    final l10n = AppLocalizations.of(context)!;
+    final scheme = Theme.of(context).colorScheme;
+    final label = answer ? l10n.quizAnswerTrue : l10n.quizAnswerFalse;
+    final isSelected = selectedAnswer == answer;
+
+    var background = scheme.surfaceContainerHigh;
+    var border = scheme.outlineVariant;
+    var textColor = scheme.onSurface;
+
+    // Only shows what the user picked; the card above says if it is right.
+    if (isSelected && widget.immediateAnswerFeedback) {
+      background = border = _answerColor(answer);
+      textColor = Colors.white;
+    } else if (isSelected) {
+      background = border = answer ? AppTheme.successGreen : AppTheme.errorRed;
+      textColor = scheme.onPrimary;
+    } else if (widget.immediateAnswerFeedback && selectedAnswer != null) {
+      textColor = scheme.onSurfaceVariant;
+    }
+
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -1843,24 +2085,15 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
         child: Container(
           height: 56,
           decoration: BoxDecoration(
-            color: isSelected
-                ? (label == 'VERO' ? AppTheme.successGreen : AppTheme.errorRed)
-                : Theme.of(context).colorScheme.surfaceContainerHigh,
+            color: background,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: isSelected
-                  ? (label == 'VERO' ? AppTheme.successGreen : AppTheme.errorRed)
-                  : Theme.of(context).colorScheme.outlineVariant,
-              width: 2,
-            ),
+            border: Border.all(color: border, width: 2),
           ),
           child: Center(
             child: Text(
               label,
               style: TextStyle(
-                color: isSelected
-                    ? Theme.of(context).colorScheme.onPrimary
-                    : Theme.of(context).colorScheme.onSurface,
+                color: textColor,
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
                 letterSpacing: 0.5,

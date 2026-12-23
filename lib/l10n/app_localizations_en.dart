@@ -703,6 +703,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quizAnswerFalse => 'FALSO';
 
   @override
+  String get quizRightAnswer => 'Right answer';
+
+  @override
   String get quizAnswerCorrect => 'Correct!';
 
   @override
@@ -1886,9 +1889,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quizQuestionNumber => 'Question';
 
   @override
-  String get quizYourAnswer => 'Your Answer';
-
-  @override
   String get quizResultsBackToTheory => 'Back to Theory';
 
   @override
@@ -2121,12 +2121,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String deviceLockedMessage(String device) {
-    return 'This account is already linked to $device. One account can be used on one phone only. To move it to this phone, contact the admin.';
+    return 'This account was used on $device in the last 6 hours. One account works on one phone at a time. You can log in here after it has not been used there for 6 hours.';
   }
 
   @override
   String get deviceLockedMessageGeneric =>
-      'This account is already linked to another phone. One account can be used on one phone only. To move it to this phone, contact the admin.';
+      'This account was used on another phone in the last 6 hours. One account works on one phone at a time. You can log in here after it has not been used there for 6 hours.';
+
+  @override
+  String get deviceSwitchLimitTitle => 'Too many phone changes';
+
+  @override
+  String get deviceSwitchLimitMessage =>
+      'This account has already changed phones 3 times in the last 7 days. Try again in a few days, or contact the admin.';
 
   @override
   String get deviceReloginTitle => 'Please log in again';

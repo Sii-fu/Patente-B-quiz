@@ -224,6 +224,7 @@
   "quizCorrectAnswer": "Correct Answer",
   "quizAnswerTrue": "VERO",
   "quizAnswerFalse": "FALSO",
+  "quizRightAnswer": "Right answer",
   "quizAnswerCorrect": "Correct!",
   "quizAnswerIncorrect": "Incorrect",
   "quizShowExplanation": "Show Explanation",
@@ -623,7 +624,6 @@
   "quizResultsErrors": "Errors",
   "quizResultsReviewTitle": "Review Questions",
   "quizQuestionNumber": "Question",
-  "quizYourAnswer": "Your Answer",
   "quizResultsBackToTheory": "Back to Theory",
   "vocabTitle": "Dictionary",
   "vocabWords": "words",
@@ -712,7 +712,7 @@
   "adminNewExpiry": "New expiry",
   "adminExtendAccess": "Extend Access",
   "deviceLockedTitle": "Account in use on another phone",
-  "deviceLockedMessage": "This account is already linked to {device}. One account can be used on one phone only. To move it to this phone, contact the admin.",
+  "deviceLockedMessage": "This account was used on {device} in the last 6 hours. One account works on one phone at a time. You can log in here after it has not been used there for 6 hours.",
   "@deviceLockedMessage": {
     "placeholders": {
       "device": {
@@ -720,7 +720,9 @@
       }
     }
   },
-  "deviceLockedMessageGeneric": "This account is already linked to another phone. One account can be used on one phone only. To move it to this phone, contact the admin.",
+  "deviceLockedMessageGeneric": "This account was used on another phone in the last 6 hours. One account works on one phone at a time. You can log in here after it has not been used there for 6 hours.",
+  "deviceSwitchLimitTitle": "Too many phone changes",
+  "deviceSwitchLimitMessage": "This account has already changed phones 3 times in the last 7 days. Try again in a few days, or contact the admin.",
   "deviceReloginTitle": "Please log in again",
   "deviceReloginMessage": "For security, log in again on this phone to continue.",
   "deviceDialogOk": "OK",
