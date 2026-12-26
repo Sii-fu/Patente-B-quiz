@@ -2492,4 +2492,449 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get adminTitleSection => 'Titolo';
+
+  @override
+  String get hwTodo => 'Da fare';
+
+  @override
+  String get hwDone => 'Fatti';
+
+  @override
+  String get hwPassed => 'Superato';
+
+  @override
+  String get hwNotPassed => 'Non superato';
+
+  @override
+  String get hwMissed => 'Perso';
+
+  @override
+  String get hwContinue => 'Continua';
+
+  @override
+  String hwTodayAt(String time) {
+    return 'oggi, $time';
+  }
+
+  @override
+  String hwTomorrowAt(String time) {
+    return 'domani, $time';
+  }
+
+  @override
+  String hwYesterdayAt(String time) {
+    return 'ieri, $time';
+  }
+
+  @override
+  String hwEnds(String when) {
+    return 'Scade $when';
+  }
+
+  @override
+  String hwEnded(String when) {
+    return 'Scaduto $when';
+  }
+
+  @override
+  String hwStarts(String when) {
+    return 'Inizia $when';
+  }
+
+  @override
+  String get hwNoDeadline => 'Nessuna scadenza';
+
+  @override
+  String hwTimeLeft(String time) {
+    return '$time rimasti';
+  }
+
+  @override
+  String hwQuestionsAndTime(int count, int minutes) {
+    return '$count domande, $minutes min';
+  }
+
+  @override
+  String hwMistakes(int count) {
+    return 'Errori: $count';
+  }
+
+  @override
+  String hwRankShort(int rank) {
+    return 'Posizione: $rank';
+  }
+
+  @override
+  String get hwPassRule =>
+      'Per superarlo serve almeno il 90% di risposte corrette.';
+
+  @override
+  String get hwOneAttempt => 'Un solo tentativo';
+
+  @override
+  String get hwRetryUntilEnd => 'Puoi riprovare fino alla scadenza';
+
+  @override
+  String hwTimeLimitInfo(int minutes) {
+    return '$minutes minuti dopo l\'inizio';
+  }
+
+  @override
+  String hwQuestionsInfo(int count) {
+    return '$count domande';
+  }
+
+  @override
+  String get hwNothingTodo => 'Niente da fare per ora';
+
+  @override
+  String get hwNothingUpcoming => 'Nessun compito in arrivo';
+
+  @override
+  String get hwNothingDone => 'I compiti fatti appariranno qui';
+
+  @override
+  String hwTodoCount(int count) {
+    return '$count da fare';
+  }
+
+  @override
+  String get hwUnansweredWarning =>
+      'Le domande senza risposta contano come errori.';
+
+  @override
+  String get hwYou => 'Tu';
+
+  @override
+  String get hwAdminActive => 'Attivi';
+
+  @override
+  String get hwAdminScheduled => 'Programmati';
+
+  @override
+  String get hwAdminDrafts => 'Bozze';
+
+  @override
+  String get hwAdminEnded => 'Terminati';
+
+  @override
+  String get hwAdminNew => 'Nuovo compito';
+
+  @override
+  String get hwAdminEditTitle => 'Modifica compito';
+
+  @override
+  String get hwAdminDuplicate => 'Duplica';
+
+  @override
+  String hwAdminCopyOf(String title) {
+    return '$title (copia)';
+  }
+
+  @override
+  String get hwAdminSeeResults => 'Vedi risultati';
+
+  @override
+  String hwAdminStudentsDone(int done, int total) {
+    return '$done studenti su $total l\'hanno fatto';
+  }
+
+  @override
+  String hwAdminSubmissions(int done) {
+    return 'Studenti che l\'hanno fatto: $done';
+  }
+
+  @override
+  String get hwAdminNotPublished => 'Gli studenti non lo vedono ancora';
+
+  @override
+  String get hwAdminNoActive => 'Nessun compito attivo';
+
+  @override
+  String get hwAdminNoScheduled => 'Nessun compito programmato';
+
+  @override
+  String get hwAdminNoDrafts => 'Nessuna bozza';
+
+  @override
+  String get hwAdminNoEnded => 'Nessun compito terminato';
+
+  @override
+  String get hwAdminDeleteTitle => 'Eliminare questo compito?';
+
+  @override
+  String get hwAdminDeleted => 'Compito eliminato';
+
+  @override
+  String get hwAdminDeleteFailed => 'Impossibile eliminare il compito';
+
+  @override
+  String get hwResults => 'Risultati';
+
+  @override
+  String get hwResultsNotDone => 'Non fatti';
+
+  @override
+  String get hwResultsMistakes => 'Errori';
+
+  @override
+  String get hwResultsAverage => 'Media';
+
+  @override
+  String get hwResultsPassed => 'Superati';
+
+  @override
+  String get hwResultsNobodyYet => 'Nessuno l\'ha ancora fatto';
+
+  @override
+  String get hwResultsEveryoneDone => 'Tutti gli studenti l\'hanno fatto';
+
+  @override
+  String get hwResultsNoMistakes => 'Nessun errore da mostrare';
+
+  @override
+  String hwResultsMissedBy(int missed, int total) {
+    return 'Sbagliata da $missed su $total';
+  }
+
+  @override
+  String hwResultsTries(int count) {
+    return 'Tentativi: $count';
+  }
+
+  @override
+  String get hwResultsNoName => 'Senza nome';
+
+  @override
+  String get hwResultsNoPhone => 'Nessun numero';
+
+  @override
+  String get hwResultsRemind => 'Ricorda su WhatsApp';
+
+  @override
+  String hwReminderText(String name, String title, String when) {
+    return 'Ciao $name, ricordati del compito \"$title\". Scadenza: $when.';
+  }
+
+  @override
+  String get hwFormTitle => 'Titolo';
+
+  @override
+  String get hwFormTitleRequired => 'Scrivi un titolo';
+
+  @override
+  String get hwFormDescription => 'Nota per gli studenti (facoltativa)';
+
+  @override
+  String get hwFormWhen => 'Quando';
+
+  @override
+  String get hwFormStartNow => 'Inizia appena pubblico';
+
+  @override
+  String get hwFormStartsAt => 'Inizio';
+
+  @override
+  String get hwFormEndsAt => 'Fine';
+
+  @override
+  String get hwFormOpenFor => 'Aperto per';
+
+  @override
+  String hwFormHours(int count) {
+    return '$count ore';
+  }
+
+  @override
+  String hwFormDays(int count) {
+    return '$count giorni';
+  }
+
+  @override
+  String get hwFormOneDay => '1 giorno';
+
+  @override
+  String get hwFormPhoneTime =>
+      'Gli orari seguono l\'orologio di questo telefono.';
+
+  @override
+  String get hwFormQuestions => 'Domande';
+
+  @override
+  String hwFormChosen(int count, int target) {
+    return '$count scelte su $target';
+  }
+
+  @override
+  String get hwFormChangeTarget => 'Cambia numero';
+
+  @override
+  String get hwFormChoose => 'Scegli domande';
+
+  @override
+  String get hwFormAutoFill => 'Completa a caso';
+
+  @override
+  String get hwFillTitle => 'Quali capitoli?';
+
+  @override
+  String hwFillInfo(int count) {
+    return 'Scegli uno o più capitoli. Domande casuali da aggiungere: $count, divise in parti uguali.';
+  }
+
+  @override
+  String get hwFillAll => 'Tutti i capitoli';
+
+  @override
+  String hwFillChosen(int count) {
+    return 'Capitoli scelti: $count';
+  }
+
+  @override
+  String get hwFillAction => 'Completa a caso';
+
+  @override
+  String hwFillNotEnough(int count) {
+    return 'Domande aggiunte: $count. Questi capitoli non hanno altre domande.';
+  }
+
+  @override
+  String get hwFormViewChosen => 'Vedi domande scelte';
+
+  @override
+  String get hwFormRules => 'Regole';
+
+  @override
+  String get hwFormTimeLimit => 'Tempo massimo';
+
+  @override
+  String hwFormMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String get hwFormShuffle => 'Mescola le domande';
+
+  @override
+  String get hwFormShuffleHint => 'Ogni studente ha un ordine diverso';
+
+  @override
+  String get hwFormRetry => 'Consenti altri tentativi';
+
+  @override
+  String get hwFormRetryHint => 'Resta il punteggio migliore';
+
+  @override
+  String get hwFormSaveDraft => 'Salva bozza';
+
+  @override
+  String get hwFormPublish => 'Pubblica';
+
+  @override
+  String get hwFormSaveChanges => 'Salva modifiche';
+
+  @override
+  String get hwFormMoveToDrafts =>
+      'Nascondi agli studenti (sposta nelle bozze)';
+
+  @override
+  String get hwFormPublished => 'Compito pubblicato';
+
+  @override
+  String get hwFormDraftSaved => 'Bozza salvata';
+
+  @override
+  String get hwFormChangesSaved => 'Modifiche salvate';
+
+  @override
+  String get hwFormNotSaved => 'Compito non salvato.';
+
+  @override
+  String get hwFormNoQuestions => 'Scegli almeno una domanda.';
+
+  @override
+  String get hwFormEndBeforeStart => 'La fine deve essere dopo l\'inizio.';
+
+  @override
+  String get hwFormEndPassed =>
+      'La scadenza è già passata. Scegline una successiva.';
+
+  @override
+  String get hwFormFewerTitle => 'Pubblicare con meno domande?';
+
+  @override
+  String hwFormFewerMessage(int target, int count) {
+    return 'Avevi previsto $target domande ma ne hai scelte $count.';
+  }
+
+  @override
+  String hwFormAlreadyDone(int count) {
+    return '$count studenti hanno già fatto questo compito. Cambiare le domande rende i punteggi non confrontabili.';
+  }
+
+  @override
+  String get hwFormChangedTitle => 'Salvare le domande modificate?';
+
+  @override
+  String get hwFormDiscardTitle => 'Uscire senza salvare?';
+
+  @override
+  String get hwFormDiscardMessage => 'Le modifiche andranno perse.';
+
+  @override
+  String get hwFormKeepEditing => 'Continua a modificare';
+
+  @override
+  String get hwFormLeave => 'Esci';
+
+  @override
+  String get hwPickChapter => 'Scegli un capitolo';
+
+  @override
+  String get hwPickSearchChapter => 'Cerca capitoli';
+
+  @override
+  String get hwPickSearchCard => 'Cerca schede';
+
+  @override
+  String get hwPickSearchQuestion => 'Cerca domande';
+
+  @override
+  String hwPickViewChosen(int count) {
+    return 'Scelte ($count)';
+  }
+
+  @override
+  String get hwPickDone => 'Fatto';
+
+  @override
+  String get hwPickSelectAll => 'Seleziona tutte';
+
+  @override
+  String get hwPickRemoveAll => 'Rimuovi tutte';
+
+  @override
+  String hwPickAdded(int count) {
+    return 'Domande aggiunte: $count';
+  }
+
+  @override
+  String hwPickTargetReached(int target) {
+    return 'Hai scelto $target domande. Rimuovine una o cambia il numero.';
+  }
+
+  @override
+  String get hwPickNoQuestions => 'Nessuna domanda qui';
+
+  @override
+  String get hwSubmit => 'Invia';
+
+  @override
+  String get hwQuizSaved => 'Risultato salvato';
+
+  @override
+  String get hwImageUnavailable => 'Immagine non disponibile';
+
+  @override
+  String get hwSeeResult => 'Vedi risultato';
 }

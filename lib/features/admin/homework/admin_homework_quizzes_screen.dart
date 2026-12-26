@@ -1,22 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../l10n/app_localizations.dart';
 import '../../../models/question.dart';
 import '../../../models/theory_card.dart';
 import '../../../repositories/homework_repository.dart';
-import '../../../utils/theme.dart';
-import 'admin_homework_finalize_screen.dart';
-import 'admin_homework_selected_screen.dart';
+import '../widgets/admin_ui.dart';
 import 'providers/homework_builder_provider.dart';
-import 'widgets/homework_selection_bottom_bar.dart';
-import 'widgets/homework_selection_progress_chip.dart';
-import 'widgets/homework_target_count_dialog.dart';
+import 'widgets/homework_picker_scaffold.dart';
+import 'widgets/homework_question_tile.dart';
 
+/// Question picker, step 3: tick the questions of one theory card.
 class AdminHomeworkQuizzesScreen extends StatefulWidget {
-  const AdminHomeworkQuizzesScreen({
-    super.key,
-    required this.card,
-  });
+  const AdminHomeworkQuizzesScreen({super.key, required this.card});
 
   final TheoryCard card;
 
@@ -25,271 +21,140 @@ class AdminHomeworkQuizzesScreen extends StatefulWidget {
       _AdminHomeworkQuizzesScreenState();
 }
 
-class _AdminHomeworkQuizzesScreenState extends State<AdminHomeworkQuizzesScreen> {
-  static const int _pageSize = 60;
-  final HomeworkRepository _repository = HomeworkRepository();
-  final TextEditingController _searchController = TextEditingController();
-  final ScrollController _scrollController = ScrollController();
+class _AdminHomeworkQuizzesScreenState
+    extends State<AdminHomeworkQuizzesScreen> {
+  static const _pageSize = 200;
 
-  List<Question> _questions = <Question>[];
-  bool _isLoading = true;
-  bool _isLoadingMore = false;
-  bool _hasMore = true;
+  final HomeworkRepository _repository = HomeworkRepository();
+  final TextEditingController _search = TextEditingController();
+
+  /// Every question of the card. Null while loading.
+  List<Question>? _questions;
+  bool _failed = false;
 
   @override
   void initState() {
     super.initState();
-    _loadInitial();
-    _scrollController.addListener(_onScroll);
+    _load();
   }
 
   @override
   void dispose() {
-    _searchController.dispose();
-    _scrollController.dispose();
+    _search.dispose();
     super.dispose();
   }
 
-  void _onScroll() {
-    if (_scrollController.position.pixels >=
-        _scrollController.position.maxScrollExtent - 220) {
-      _loadMore();
+  Future<void> _load() async {
+    if (_failed) setState(() => _failed = false);
+    try {
+      final all = <Question>[];
+      while (true) {
+        final page = await _repository.getQuestionsBySubtopicPaged(
+          subtopicId: widget.card.subtopicId!,
+          limit: _pageSize,
+          offset: all.length,
+        );
+        all.addAll(page);
+        if (page.length < _pageSize) break;
+      }
+      if (mounted) setState(() => _questions = all);
+    } catch (e) {
+      debugPrint('Error loading homework questions: $e');
+      if (mounted) setState(() => _failed = true);
     }
   }
 
-  Future<void> _loadInitial() async {
-    if (widget.card.subtopicId == null) {
-      setState(() {
-        _questions = <Question>[];
-        _isLoading = false;
-        _hasMore = false;
-      });
-      return;
-    }
+  bool _matches(Question q, String query) => [q.textIt, q.textEn, q.textBn]
+      .any((text) => (text ?? '').toLowerCase().contains(query));
 
-    setState(() {
-      _isLoading = true;
-      _hasMore = true;
-      _questions = <Question>[];
-    });
+  void _show(String text) => ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(text)));
 
-    final firstPage = await _repository.getQuestionsBySubtopicPaged(
-      subtopicId: widget.card.subtopicId!,
-      searchQuery: _searchController.text,
-      limit: _pageSize,
-      offset: 0,
-    );
-
-    if (!mounted) return;
-    setState(() {
-      _questions = firstPage..sort((a, b) => a.id.compareTo(b.id));
-      _hasMore = firstPage.length >= _pageSize;
-      _isLoading = false;
-    });
-  }
-
-  Future<void> _loadMore() async {
-    if (_isLoading || _isLoadingMore || !_hasMore || widget.card.subtopicId == null) {
-      return;
-    }
-
-    setState(() => _isLoadingMore = true);
-    final nextPage = await _repository.getQuestionsBySubtopicPaged(
-      subtopicId: widget.card.subtopicId!,
-      searchQuery: _searchController.text,
-      limit: _pageSize,
-      offset: _questions.length,
-    );
-
-    if (!mounted) return;
-    setState(() {
-      _questions.addAll(nextPage);
-      _questions.sort((a, b) => a.id.compareTo(b.id));
-      _hasMore = nextPage.length >= _pageSize;
-      _isLoadingMore = false;
-    });
-  }
-
-  Future<void> _editTarget() async {
-    final builder = context.read<HomeworkBuilderProvider>();
-    final value = await showHomeworkTargetCountDialog(
-      context,
-      initialCount: builder.targetCount,
-    );
-    if (value == null) return;
-    builder.setTargetCount(value);
-  }
-
-  Future<void> _openSelected() async {
-    final builder = context.read<HomeworkBuilderProvider>();
-    await Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => ChangeNotifierProvider.value(
-          value: builder,
-          child: const AdminHomeworkSelectedScreen(),
-        ),
-      ),
-    );
-  }
-
-  Future<void> _continueToFinalize() async {
-    final builder = context.read<HomeworkBuilderProvider>();
-    final result = await Navigator.push<bool>(
-      context,
-      MaterialPageRoute(
-        builder: (_) => ChangeNotifierProvider.value(
-          value: builder,
-          child: const AdminHomeworkFinalizeScreen(),
-        ),
-      ),
-    );
-    if (result == true && mounted) {
-      Navigator.pop(context, true);
+  void _toggle(HomeworkBuilderProvider builder, Question question) {
+    if (!builder.toggle(question)) {
+      _show(AppLocalizations.of(context)!
+          .hwPickTargetReached(builder.targetCount));
     }
   }
 
-  void _handleToggleQuestion(
-    HomeworkBuilderProvider builder,
-    Question question,
-  ) {
-    final alreadySelected = builder.isQuestionSelected(question.id);
-    if (!alreadySelected && builder.reachedTarget) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Target reached (${builder.targetCount}). Remove a quiz to add another one.',
-          ),
-        ),
-      );
-      return;
-    }
-    builder.toggleQuestion(question);
+  void _addAll(HomeworkBuilderProvider builder, List<Question> questions) {
+    final l10n = AppLocalizations.of(context)!;
+    final added = builder.add(questions);
+    final allChosen = questions.every((q) => builder.isSelected(q.id));
+    _show([
+      if (added > 0) l10n.hwPickAdded(added),
+      if (!allChosen) l10n.hwPickTargetReached(builder.targetCount),
+    ].join('. '));
   }
 
   @override
   Widget build(BuildContext context) {
-    final builder = context.watch<HomeworkBuilderProvider>();
+    final l10n = AppLocalizations.of(context)!;
     final lang = Localizations.localeOf(context).languageCode;
-    final reachedTarget = builder.reachedTarget;
+    final builder = context.watch<HomeworkBuilderProvider>();
+    final query = _search.text.trim().toLowerCase();
+    final questions = _questions?.where((q) => _matches(q, query)).toList();
+    final title = (widget.card.getLocalizedTitle(lang) ?? '').trim();
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.card.getLocalizedTitle(lang) ?? 'Quizzes'),
-        actions: [
-          HomeworkSelectionProgressChip(
-            selectedCount: builder.selectedCount,
-            targetCount: builder.targetCount,
-            onEditTarget: _editTarget,
-          ),
-          const SizedBox(width: 8),
-        ],
-      ),
-      body: Column(
-        children: [
-          if (reachedTarget)
-            Container(
-              width: double.infinity,
-              margin: const EdgeInsets.fromLTRB(12, 12, 12, 8),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.primaryContainer,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Text(
-                'Target reached! Remove a selected quiz if you want to replace it.',
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-            ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-            child: TextField(
-              controller: _searchController,
-              decoration: InputDecoration(
-                hintText: 'Search quiz question',
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: _searchController.text.isEmpty
-                    ? null
-                    : IconButton(
-                        onPressed: () {
-                          _searchController.clear();
-                          _loadInitial();
-                        },
-                        icon: const Icon(Icons.clear),
+    return HomeworkPickerScaffold(
+      title: title.isEmpty ? l10n.hwFormQuestions : title,
+      body: _failed
+          ? AdminMessage.loadFailed(context, _load)
+          : questions == null
+              ? const Center(child: CircularProgressIndicator())
+              : Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                      child: AdminSearchField(
+                        controller: _search,
+                        hint: l10n.hwPickSearchQuestion,
+                        onChanged: (_) => setState(() {}),
                       ),
-              ),
-              onSubmitted: (_) => _loadInitial(),
-            ),
-          ),
-          Expanded(
-            child: widget.card.subtopicId == null
-                ? const Center(child: Text('This theory card is not linked to a quiz subtopic.'))
-                : _isLoading
-                    ? const Center(child: CircularProgressIndicator())
-                    : ListView.builder(
-                        controller: _scrollController,
-                        itemCount: _questions.length + (_isLoadingMore ? 1 : 0),
-                        itemBuilder: (context, index) {
-                          if (index >= _questions.length) {
-                            return const Padding(
-                              padding: EdgeInsets.all(12),
-                              child: Center(child: CircularProgressIndicator()),
-                            );
-                          }
-
-                          final q = _questions[index];
-                          final selected = builder.isQuestionSelected(q.id);
-                          final canTap = selected || !builder.reachedTarget;
-                          return Card(
-                            margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                            color: selected
-                                ? Theme.of(context).colorScheme.primaryContainer.withOpacity(0.45)
-                                : null,
-                            child: ListTile(
-                              title: Text(
-                                q.getText(lang),
-                                maxLines: 3,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              subtitle: Text.rich(
-                                TextSpan(
-                                  style: Theme.of(context).textTheme.bodySmall,
-                                  children: [
-                                    TextSpan(text:'• Answer: '),
-                                    TextSpan(
-                                      text: q.isTrue ? 'Vero' : 'Falso',
-                                      style: TextStyle(
-                                        color: q.isTrue
-                                            ? AppTheme.successGreen
-                                            : AppTheme.errorRed,
-                                        fontWeight: FontWeight.w900,
-                                      ),
-                                    ),
-                                  ],
+                    ),
+                    if (questions.isNotEmpty)
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          child: questions
+                                  .every((q) => builder.isSelected(q.id))
+                              ? TextButton(
+                                  onPressed: () => builder
+                                      .removeAll(questions.map((q) => q.id)),
+                                  child: Text(l10n.hwPickRemoveAll),
+                                )
+                              : TextButton(
+                                  onPressed: () => _addAll(builder, questions),
+                                  child: Text(l10n.hwPickSelectAll),
                                 ),
-                              ),
-                              trailing: Icon(
-                                selected
-                                    ? Icons.check_circle
-                                    : (canTap ? Icons.add_circle_outline : Icons.lock_outline),
-                                color: !canTap
-                                    ? Theme.of(context).disabledColor
-                                    : null,
-                              ),
-                              onTap: canTap ? () => _handleToggleQuestion(builder, q) : null,
-                            ),
-                          );
-                        },
+                        ),
                       ),
-          ),
-        ],
-      ),
-      bottomNavigationBar: HomeworkSelectionBottomBar(
-        selectedCount: builder.selectedCount,
-        onViewSelected: _openSelected,
-        onClearAll: builder.clearAllSelected,
-        onContinue: _continueToFinalize,
-      ),
+                    Expanded(
+                      child: questions.isEmpty
+                          ? AdminMessage(
+                              icon: Icons.search_off,
+                              title: l10n.hwPickNoQuestions,
+                            )
+                          : ListView.separated(
+                              itemCount: questions.length,
+                              separatorBuilder: (_, _) => const Divider(
+                                height: 1,
+                                indent: 16,
+                                endIndent: 16,
+                              ),
+                              itemBuilder: (_, i) => CheckboxListTile(
+                                value: builder.isSelected(questions[i].id),
+                                onChanged: (_) =>
+                                    _toggle(builder, questions[i]),
+                                title: Text(questions[i].getText(lang)),
+                                subtitle: HomeworkAnswerLabel(questions[i]),
+                              ),
+                            ),
+                    ),
+                  ],
+                ),
     );
   }
 }

@@ -11,7 +11,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/question.dart';
 import '../../models/quiz_session.dart';
-import '../../models/homework_score.dart';
 import '../../models/homework_set.dart';
 import '../../repositories/homework_repository.dart';
 import '../../services/quiz_repository.dart';
@@ -21,6 +20,7 @@ import '../../services/tts_helper.dart';
 import '../../services/profile_stats_service.dart';
 import '../../utils/constants.dart';
 import '../../widgets/quiz_image.dart';
+import '../homework/homework_localizations.dart';
 import '../homework/homework_result_screen.dart';
 import 'result_minimalist_screen.dart';
 
@@ -28,21 +28,19 @@ class QuizScreen extends StatefulWidget {
   final bool isExamMode;
   final QuizMode quizMode;
   final int? topicId;
-  final bool isHomeworkMode;
   final HomeworkSet? homeworkSet;
-  final List<Question>? homeworkQuestions;
-  final int? homeworkTimeLimitMinutes;
+  final HomeworkAttempt? homeworkAttempt;
 
   const QuizScreen({
     super.key,
     this.isExamMode = true,
     this.quizMode = QuizMode.simulation,
     this.topicId,
-    this.isHomeworkMode = false,
     this.homeworkSet,
-    this.homeworkQuestions,
-    this.homeworkTimeLimitMinutes,
-  });
+    this.homeworkAttempt,
+  }) : assert((homeworkSet == null) == (homeworkAttempt == null));
+
+  bool get isHomeworkMode => homeworkAttempt != null;
 
   @override
   State<QuizScreen> createState() => _QuizScreenState();
@@ -69,6 +67,7 @@ class _QuizScreenState extends State<QuizScreen> {
   bool _isSubmitting = false;
   bool _hasSubmitted = false;
   bool _inputLocked = false;
+  bool _timeUp = false;
   
   // Language state - cycles through Italian → Bangla → English
   String _currentQuestionLanguage = 'it'; // Always start with Italian
@@ -95,9 +94,19 @@ class _QuizScreenState extends State<QuizScreen> {
   }
 
   void _initializeQuizDuration() {
-    final minutes = widget.homeworkTimeLimitMinutes ?? 20;
-    _quizDurationSeconds = minutes * 60;
-    _secondsRemaining = _quizDurationSeconds;
+    final attempt = widget.homeworkAttempt;
+    if (attempt == null) return;
+    _quizDurationSeconds = attempt.timeLimitSeconds;
+    _secondsRemaining = _homeworkSecondsLeft();
+  }
+
+  /// Homework counts towards a fixed end time, so leaving the app or closing
+  /// it doesn't give extra time.
+  int _homeworkSecondsLeft() {
+    final left = widget.homeworkAttempt!.progress.deadline
+        .difference(DateTime.now())
+        .inSeconds;
+    return left.clamp(0, _quizDurationSeconds);
   }
 
   void _initializeRepository() {
@@ -131,9 +140,14 @@ class _QuizScreenState extends State<QuizScreen> {
       }
 
       if (_secondsRemaining > 0) {
-        setState(() => _secondsRemaining--);
+        setState(() {
+          _secondsRemaining = widget.isHomeworkMode
+              ? _homeworkSecondsLeft()
+              : _secondsRemaining - 1;
+        });
       } else {
         _timer.cancel();
+        _timeUp = true;
         _autoSubmitQuiz();
       }
     });
@@ -145,13 +159,11 @@ class _QuizScreenState extends State<QuizScreen> {
 
       List<Question> questions;
       if (widget.isHomeworkMode) {
-        if (widget.homeworkQuestions != null && widget.homeworkQuestions!.isNotEmpty) {
-          questions = List<Question>.from(widget.homeworkQuestions!);
-        } else if (widget.homeworkSet != null) {
-          questions =
-              await _homeworkRepository.getPreparedHomeworkQuestions(widget.homeworkSet!);
-        } else {
-          throw Exception('Homework configuration is missing.');
+        questions = widget.homeworkAttempt!.questions;
+        final saved = widget.homeworkAttempt!.progress.answers;
+        for (var i = 0; i < questions.length; i++) {
+          final answer = saved[questions[i].id];
+          if (answer != null) _userAnswers[i] = answer;
         }
       } else if (widget.topicId != null) {
         questions = await _quizRepository.getQuestionsForTopic(widget.topicId!);
@@ -167,7 +179,7 @@ class _QuizScreenState extends State<QuizScreen> {
 
       if (questions.isEmpty) {
         setState(() {
-          _error = 'No questions available';
+          _questions = [];
           _isLoading = false;
         });
         return;
@@ -181,7 +193,16 @@ class _QuizScreenState extends State<QuizScreen> {
       // Scroll to center first question after build
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
-          _scrollToCurrentQuestion(0);
+          // Continue at the first question without an answer.
+          var first = 0;
+          while (first < _questions.length - 1 &&
+              _userAnswers.containsKey(first)) {
+            first++;
+          }
+          if (first > 0 && _pageController.hasClients) {
+            _pageController.jumpToPage(first);
+          }
+          _scrollToCurrentQuestion(first);
           _preloadCurrentQuestionAudio();
         }
       });
@@ -203,6 +224,12 @@ class _QuizScreenState extends State<QuizScreen> {
     setState(() {
       _userAnswers[questionIndex] = selectedTrue;
     });
+
+    final progress = widget.homeworkAttempt?.progress;
+    if (progress != null) {
+      progress.answers[_questions[questionIndex].id] = selectedTrue;
+      unawaited(_homeworkRepository.saveProgress(progress));
+    }
 
     // Training mode: show instant feedback
     if (!widget.isExamMode) {
@@ -231,7 +258,11 @@ class _QuizScreenState extends State<QuizScreen> {
 
     // Auto-advance after a brief delay
     Future.delayed(const Duration(milliseconds: 600), () {
-      if (questionIndex < _questions.length - 1 && mounted) {
+      if (!mounted || !_pageController.hasClients) return;
+      // The student already moved to another question: don't push them further.
+      final page = _pageController.page ?? 0;
+      if ((page - questionIndex).abs() > 0.01) return;
+      if (questionIndex < _questions.length - 1) {
         _pageController.nextPage(
           duration: const Duration(milliseconds: 300),
           curve: Curves.easeInOut,
@@ -245,6 +276,7 @@ class _QuizScreenState extends State<QuizScreen> {
     final l10n = AppLocalizations.of(context)!;
     
     _ttsHelper.stop();
+    _closeOpenDialogs();
     setState(() => _inputLocked = true);
     
     ScaffoldMessenger.of(context).showSnackBar(
@@ -259,6 +291,14 @@ class _QuizScreenState extends State<QuizScreen> {
         _submitQuiz();
       }
     });
+  }
+
+  /// A dialog left open would be replaced by the result screen instead of the
+  /// quiz, leaving the finished quiz underneath.
+  void _closeOpenDialogs() {
+    final route = ModalRoute.of(context);
+    if (route == null || route.isCurrent) return;
+    Navigator.of(context).popUntil((r) => r == route);
   }
 
   Future<void> _submitQuiz() async {
@@ -314,29 +354,11 @@ class _QuizScreenState extends State<QuizScreen> {
         );
       }).toList();
 
-      HomeworkScore? homeworkScore;
+      HomeworkAttemptResult? homeworkResult;
       SubmissionResult? submissionResult;
-      if (widget.isHomeworkMode && widget.homeworkSet != null) {
-        final attemptResult = await _homeworkRepository.submitHomeworkAttempt(
-          homework: widget.homeworkSet!,
-          questions: _questions,
-          userAnswers: _userAnswers,
-          durationSeconds: durationSeconds,
-        );
-        homeworkScore = HomeworkScore(
-          id: '${attemptResult.homeworkId}-${attemptResult.sessionId}',
-          homeworkSetId: attemptResult.homeworkId,
-          userId: quizSession.userId,
-          sessionId: attemptResult.sessionId,
-          correctAnswers: attemptResult.correctCount,
-          wrongAnswers: attemptResult.wrongCount,
-          skippedAnswers: attemptResult.unansweredCount,
-          totalQuestions: attemptResult.totalQuestions,
-          score: attemptResult.score,
-          scorePercentage: attemptResult.score.round(),
-          durationSeconds: attemptResult.durationSeconds,
-          submittedAt: attemptResult.submittedAt,
-        );
+      if (widget.isHomeworkMode) {
+        homeworkResult = await _homeworkRepository
+            .submitAttempt(widget.homeworkAttempt!.progress);
       } else {
         // Submit using QuizRepository (handles online/offline)
         submissionResult =
@@ -359,6 +381,7 @@ class _QuizScreenState extends State<QuizScreen> {
 
       // Show appropriate feedback based on submission status
       if (mounted) {
+        _closeOpenDialogs();
         if (!widget.isHomeworkMode && (submissionResult?.isOnline ?? false)) {
           // Successfully uploaded to cloud
           ScaffoldMessenger.of(context).showSnackBar(
@@ -367,10 +390,10 @@ class _QuizScreenState extends State<QuizScreen> {
                 children: [
                   Icon(Icons.cloud_done, color: Theme.of(context).colorScheme.onPrimary),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Quiz result saved successfully!',
-                      style: TextStyle(fontWeight: FontWeight.w500),
+                      AppLocalizations.of(context)!.hwQuizSaved,
+                      style: const TextStyle(fontWeight: FontWeight.w500),
                     ),
                   ),
                 ],
@@ -382,13 +405,15 @@ class _QuizScreenState extends State<QuizScreen> {
         }
 
         // Navigate to result screen
-        if (widget.isHomeworkMode && widget.homeworkSet != null && homeworkScore != null) {
+        if (homeworkResult != null) {
+          final result = homeworkResult;
           Navigator.pushReplacement(
             context,
             MaterialPageRoute(
               builder: (context) => HomeworkResultScreen(
                 homework: widget.homeworkSet!,
-                score: homeworkScore!,
+                score: result.score,
+                bestScorePercentage: result.bestScorePercentage,
                 questions: _questions,
                 userAnswers: _userAnswers,
               ),
@@ -415,12 +440,34 @@ class _QuizScreenState extends State<QuizScreen> {
       if (mounted) {
         setState(() {
           _isSubmitting = false;
-          _inputLocked = false;
+          // Once time is up the answers can be sent again, not changed.
+          _inputLocked = _timeUp;
         });
+        debugPrint('Error saving results: $e');
+        final l10n = AppLocalizations.of(context)!;
+        final expired = e is HomeworkException &&
+            e.error == HomeworkError.attemptInvalid;
+        ScaffoldMessenger.of(context).clearSnackBars();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error saving results: $e'),
+            content: Text(
+              !widget.isHomeworkMode
+                  ? l10n.resultSaveError
+                  : expired
+                      ? l10n.homeworkErrorMessage(e.error)
+                      : l10n.homeworkSubmitFailed,
+            ),
             backgroundColor: Theme.of(context).colorScheme.error,
+            duration: const Duration(seconds: 8),
+            action: widget.isHomeworkMode && !expired
+                ? SnackBarAction(
+                    label: l10n.homeworkSubmitAgain,
+                    textColor: Theme.of(context).colorScheme.onError,
+                    onPressed: () {
+                      if (mounted) _submitQuiz();
+                    },
+                  )
+                : null,
           ),
         );
       }
@@ -428,9 +475,12 @@ class _QuizScreenState extends State<QuizScreen> {
   }
 
   Future<void> _showSubmitConfirmation() async {
-    if (_isSubmitting || _hasSubmitted || _inputLocked) return;
+    if (_isSubmitting || _hasSubmitted) return;
+    if (_timeUp) return _submitQuiz();
+    if (_inputLocked) return;
     final answeredCount = _userAnswers.length;
     final totalCount = _questions.length;
+    final l10n = AppLocalizations.of(context)!;
 
     final confirmed = await showDialog<bool>(
       context: context,
@@ -461,7 +511,7 @@ class _QuizScreenState extends State<QuizScreen> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        'Submit Quiz?',
+                        l10n.quizSubmit,
                         style: TextStyle(
                           color: Theme.of(context).colorScheme.onSecondary,
                           fontSize: 20,
@@ -485,13 +535,13 @@ class _QuizScreenState extends State<QuizScreen> {
                         children: [
                           _buildStatChip(
                             icon: Icons.check_circle,
-                            label: 'Answered',
+                            label: l10n.quizAnswered,
                             value: '$answeredCount',
                             color: AppTheme.successGreen,
                           ),
                           _buildStatChip(
                             icon: Icons.help_outline,
-                            label: 'Remaining',
+                            label: l10n.quizUnanswered,
                             value: '${totalCount - answeredCount}',
                             color: Theme.of(context).colorScheme.secondary,
                           ),
@@ -520,7 +570,7 @@ class _QuizScreenState extends State<QuizScreen> {
                               const SizedBox(width: 12),
                               Expanded(
                                 child: Text(
-                                  'Unanswered questions will be marked as incorrect',
+                                  l10n.hwUnansweredWarning,
                                   style: TextStyle(
                                     fontSize: 13,
                                     color: Theme.of(context).colorScheme.secondary,
@@ -536,7 +586,7 @@ class _QuizScreenState extends State<QuizScreen> {
                       const SizedBox(height: 16),
                       
                       Text(
-                        'Are you sure you want to submit your quiz?',
+                        l10n.quizSubmitConfirm,
                         style: TextStyle(
                           fontSize: 15,
                           color: Theme.of(context).colorScheme.outline,
@@ -568,9 +618,9 @@ class _QuizScreenState extends State<QuizScreen> {
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        child: const Text(
-                          'Cancel',
-                          style: TextStyle(
+                        child: Text(
+                          l10n.settingsCancel,
+                          style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
                           ),
@@ -582,9 +632,9 @@ class _QuizScreenState extends State<QuizScreen> {
                       child: ElevatedButton.icon(
                         onPressed: () => Navigator.pop(context, true),
                         icon: const Icon(Icons.check_circle, size: 20),
-                        label: const Text(
-                          'Submit',
-                          style: TextStyle(
+                        label: Text(
+                          l10n.hwSubmit,
+                          style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
                           ),
@@ -650,7 +700,9 @@ class _QuizScreenState extends State<QuizScreen> {
   }
 
   Future<void> _showBackConfirmation() async {
-    if (_isSubmitting || _hasSubmitted || _inputLocked) return;
+    if (_isSubmitting || _hasSubmitted) return;
+    final l10n = AppLocalizations.of(context)!;
+    final isHomework = widget.isHomeworkMode;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -659,21 +711,25 @@ class _QuizScreenState extends State<QuizScreen> {
           children: [
             Icon(Icons.warning_amber, color: Theme.of(context).colorScheme.secondary),
             const SizedBox(width: 12),
-            const Text('Exit Quiz?'),
+            Expanded(
+              child: Text(isHomework ? l10n.homeworkLeaveTitle : l10n.quizExitTitle),
+            ),
           ],
         ),
-        content: const Text(
-          'Your progress will be lost if you exit now. Are you sure you want to go back?',
+        content: Text(
+          isHomework
+              ? (_timeUp ? l10n.homeworkSubmitFailed : l10n.homeworkLeaveMessage)
+              : l10n.quizExitMessage,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Stay'),
+            child: Text(isHomework ? l10n.homeworkStay : l10n.quizStay),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
             style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
-            child: const Text('Exit'),
+            child: Text(isHomework ? l10n.homeworkLeave : l10n.quizExit),
           ),
         ],
       ),
@@ -721,7 +777,7 @@ class _QuizScreenState extends State<QuizScreen> {
                       const Icon(Icons.broken_image, size: 64, color: Colors.white54),
                       const SizedBox(height: 16),
                       Text(
-                        'Image not available',
+                        AppLocalizations.of(context)!.hwImageUnavailable,
                         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                           color: Colors.white70,
                         ),
@@ -883,7 +939,11 @@ class _QuizScreenState extends State<QuizScreen> {
                 color: Theme.of(context).colorScheme.onPrimary,
               ),
               const SizedBox(width: 8),
-              Text(success ? 'Playing audio...' : 'Audio not available'),
+              Text(
+                success
+                    ? AppLocalizations.of(context)!.quizPlayingAudio
+                    : AppLocalizations.of(context)!.quizAudioNotAvailable,
+              ),
             ],
           ),
           duration: const Duration(seconds: 1),
@@ -926,10 +986,8 @@ class _QuizScreenState extends State<QuizScreen> {
     if (isOffline) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Internet connection required to hear the instructor\'s explanation.',
-            ),
+          SnackBar(
+            content: Text(AppLocalizations.of(context)!.noInternetTitle),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -974,7 +1032,7 @@ class _QuizScreenState extends State<QuizScreen> {
         });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Could not play audio: $e'),
+            content: Text(AppLocalizations.of(context)!.quizAudioNotAvailable),
             backgroundColor: Colors.red,
             behavior: SnackBarBehavior.floating,
           ),
@@ -1132,7 +1190,7 @@ class _QuizScreenState extends State<QuizScreen> {
                 ElevatedButton.icon(
                   onPressed: () => Navigator.pop(context),
                   icon: const Icon(Icons.home),
-                  label: const Text('Back to Dashboard'),
+                  label: Text(l10n.resultBackToDashboard),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: theme.colorScheme.surface,
                     foregroundColor: theme.colorScheme.primary,
@@ -1146,7 +1204,12 @@ class _QuizScreenState extends State<QuizScreen> {
       );
     }
 
-    return Scaffold(
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _showBackConfirmation();
+      },
+      child: Scaffold(
       backgroundColor: theme.colorScheme.surface,
       body: Column(
         children: [
@@ -1421,6 +1484,7 @@ class _QuizScreenState extends State<QuizScreen> {
           ),
         ],
       ),
+    ),
     );
   }
 
@@ -1529,7 +1593,7 @@ class _QuizScreenState extends State<QuizScreen> {
           child: GestureDetector(
             onTap: () => _showImageDialog(
               question.imageUrl!,
-              'Question Image',
+              AppLocalizations.of(context)!.quizQuestionImage,
             ),
             child: _buildImageCard(question.imageUrl!),
           ),

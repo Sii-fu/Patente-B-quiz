@@ -18,12 +18,12 @@ import 'quick_practice_screen.dart';
 import '../../features/auth/screens/access_expired_screen.dart';
 import '../../features/profile/profile_screen.dart';
 import '../../services/profile_stats_service.dart';
+import '../../models/homework_set.dart';
 import '../../repositories/homework_repository.dart';
 import '../theory/theory_card_list_screen.dart';
 import 'custom_quiz_screen.dart';
 import '../../features/quiz/quiz_screen.dart';
 import '../../features/homework/homework_screen.dart';
-import '../../features/homework/homework_localizations.dart';
 import 'vocabulary_screen.dart';
 import '../../services/secure_storage_service.dart';
 import 'video_chapters_screen.dart';
@@ -43,7 +43,7 @@ class _DashboardScreenState extends State<DashboardScreen>
   ProfileStatsService? _statsService;
   final HomeworkRepository _homeworkRepository = HomeworkRepository();
   bool _isLoadingStats = true;
-  bool _hasPendingHomework = false;
+  int _homeworkTodo = 0;
 
   // User verification status
   Profile? _userProfile;
@@ -156,7 +156,7 @@ class _DashboardScreenState extends State<DashboardScreen>
       final homeworks = await _homeworkRepository.getPublishedHomeworkSets();
       if (homeworks.isEmpty) {
         if (!mounted) return;
-        setState(() => _hasPendingHomework = false);
+        setState(() => _homeworkTodo = 0);
         return;
       }
 
@@ -164,25 +164,20 @@ class _DashboardScreenState extends State<DashboardScreen>
         homeworkIds: homeworks.map((h) => h.id).toList(),
       );
 
-      final now = DateTime.now().toUtc();
-      final hasPending = homeworks.any((homework) {
-        if (scoreMap.containsKey(homework.id)) {
-          return false;
-        }
-        final startsAt = homework.startsAt?.toUtc();
-        final endsAt = homework.endsAt?.toUtc();
-        final isActiveNow =
-            (startsAt == null || !now.isBefore(startsAt)) &&
-            (endsAt == null || !now.isAfter(endsAt));
-        return isActiveNow;
-      });
+      final todo = homeworks
+          .where(
+            (h) =>
+                h.lifecycle == HomeworkLifecycle.active &&
+                !scoreMap.containsKey(h.id),
+          )
+          .length;
 
       if (!mounted) return;
-      setState(() => _hasPendingHomework = hasPending);
+      setState(() => _homeworkTodo = todo);
     } catch (e) {
       debugPrint('Error loading homework indicator: $e');
       if (!mounted) return;
-      setState(() => _hasPendingHomework = false);
+      setState(() => _homeworkTodo = 0);
     }
   }
 
@@ -462,7 +457,7 @@ class _DashboardScreenState extends State<DashboardScreen>
           subtitle: l10n.homeworkActiveNow,
           tagText: l10n.homeworkUpcoming,
           tagColor: Theme.of(context).colorScheme.tertiary,
-          showNotificationDot: _hasPendingHomework,
+          caption: _homeworkTodo == 0 ? null : l10n.hwTodoCount(_homeworkTodo),
           onTap: () {
             HapticFeedback.mediumImpact();
             Navigator.push(
@@ -574,7 +569,7 @@ class _DashboardScreenState extends State<DashboardScreen>
     required String subtitle,
     required String? tagText,
     required Color? tagColor,
-    bool showNotificationDot = false,
+    String? caption,
     required VoidCallback onTap,
   }) {
     final theme = Theme.of(context);
@@ -586,64 +581,57 @@ class _DashboardScreenState extends State<DashboardScreen>
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(20),
-        child: Stack(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  // Icon
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: iconColor.withOpacity(0.15),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(icon, color: iconColor, size: 28),
-                  ),
-
-                  const SizedBox(width: 12),
-
-                  // Title stacked vertically
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        // Title
-                        Text(
-                          title,
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                            color: theme.colorScheme.onSurface,
-                            height: 1.3,
-                            letterSpacing: -0.3,
-                          ),
-                          maxLines: 2,
-                          overflow: TextOverflow.clip,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // Icon
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: iconColor.withOpacity(0.15),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, color: iconColor, size: 28),
               ),
-            ),
-            if (showNotificationDot)
-              Positioned(
-                top: 10,
-                right: 10,
-                child: Container(
-                  width: 12,
-                  height: 12,
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.error,
-                    shape: BoxShape.circle,
-                  ),
+
+              const SizedBox(width: 12),
+
+              // Title stacked vertically
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Title
+                    Text(
+                      title,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: theme.colorScheme.onSurface,
+                        height: 1.3,
+                        letterSpacing: -0.3,
+                      ),
+                      maxLines: caption == null ? 2 : 1,
+                      overflow: TextOverflow.clip,
+                    ),
+                    if (caption != null)
+                      Text(
+                        caption,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.error,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                  ],
                 ),
               ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -1,31 +1,64 @@
-import 'package:flutter/foundation.dart' show debugPrint;
+import 'dart:math';
+
+import 'package:flutter/foundation.dart' show debugPrint, visibleForTesting;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../models/homework_results.dart';
 import '../models/homework_set.dart';
 import '../models/homework_score.dart';
 import '../models/question.dart';
 import '../models/theory_card.dart';
 import '../models/theory_chapter.dart';
+import '../services/homework_progress_store.dart';
 
 class HomeworkRepository {
   HomeworkRepository({SupabaseClient? supabaseClient})
       : _supabase = supabaseClient ?? Supabase.instance.client;
 
   final SupabaseClient _supabase;
+  final HomeworkProgressStore _progressStore = HomeworkProgressStore();
 
+  String get _userId {
+    final id = _supabase.auth.currentUser?.id;
+    if (id == null) throw Exception('User not authenticated.');
+    return id;
+  }
+
+  /// All homework with its number of submissions, for the admin list.
   Future<List<HomeworkSet>> getHomeworkSets() async {
-    try {
-      final response = await _supabase
-          .from('homework_sets')
-          .select()
-          .order('created_at', ascending: false);
+    final response = await _supabase
+        .from('homework_sets')
+        .select('*, homework_scores(count)')
+        .order('created_at', ascending: false);
+    final rows = List<Map<String, dynamic>>.from(response);
+    return rows.map(HomeworkSet.fromJson).toList();
+  }
 
-      final rows = List<Map<String, dynamic>>.from(response);
-      return rows.map(HomeworkSet.fromJson).toList();
+  /// Homework id -> how many students have done it, out of how many. Empty
+  /// when it can't be loaded, so the list still opens.
+  Future<Map<String, HomeworkProgressCount>> getHomeworkProgress() async {
+    try {
+      final response = await _supabase.rpc('admin_homework_progress');
+      return {
+        for (final row in List<Map<String, dynamic>>.from(response as List))
+          row['homework_id'].toString(): (
+            done: (row['done'] as num).toInt(),
+            total: (row['total'] as num).toInt(),
+          ),
+      };
     } catch (e) {
-      debugPrint('Error fetching homework sets: $e');
-      return [];
+      debugPrint('Error loading homework progress: $e');
+      return {};
     }
+  }
+
+  /// Who did it, who didn't, and the most-missed questions (admins only).
+  Future<HomeworkResults> getHomeworkResults(String homeworkId) async {
+    final response = await _supabase.rpc(
+      'admin_homework_results',
+      params: {'p_homework_id': homeworkId},
+    );
+    return HomeworkResults.fromJson(Map<String, dynamic>.from(response as Map));
   }
 
   Future<HomeworkSet?> getHomeworkSetById(String homeworkSetId) async {
@@ -42,35 +75,15 @@ class HomeworkRepository {
     }
   }
 
-  Future<List<HomeworkScore>> getHomeworkScores(String homeworkSetId) async {
-    try {
-      final response = await _supabase
-          .from('homework_scores')
-          .select()
-          .eq('homework_id', homeworkSetId)
-          .order('submitted_at', ascending: false);
-      final rows = List<Map<String, dynamic>>.from(response);
-      return rows.map(HomeworkScore.fromJson).toList();
-    } catch (e) {
-      debugPrint('Error fetching homework scores: $e');
-      return [];
-    }
-  }
-
   Future<List<HomeworkSet>> getPublishedHomeworkSets() async {
-    try {
-      final response = await _supabase
-          .from('homework_sets')
-          .select()
-          .inFilter('status', const ['scheduled', 'active', 'completed'])
-          .order('start_at', ascending: true)
-          .order('created_at', ascending: false);
-      final rows = List<Map<String, dynamic>>.from(response);
-      return rows.map(HomeworkSet.fromJson).toList();
-    } catch (e) {
-      debugPrint('Error fetching published homeworks: $e');
-      return [];
-    }
+    final response = await _supabase
+        .from('homework_sets')
+        .select()
+        .neq('status', 'draft')
+        .order('start_at', ascending: true)
+        .order('created_at', ascending: false);
+    final rows = List<Map<String, dynamic>>.from(response);
+    return rows.map(HomeworkSet.fromJson).toList();
   }
 
   Future<Map<String, HomeworkScore>> getCurrentUserHomeworkScoreMap({
@@ -79,24 +92,15 @@ class HomeworkRepository {
     final userId = _supabase.auth.currentUser?.id;
     if (userId == null) return <String, HomeworkScore>{};
 
-    try {
-      var query = _supabase.from('homework_scores').select().eq('user_id', userId);
-      if (homeworkIds != null && homeworkIds.isNotEmpty) {
-        query = query.inFilter('homework_id', homeworkIds);
-      }
-      final response = await query.order('submitted_at', ascending: false);
-      final rows = List<Map<String, dynamic>>.from(response);
-      final scores = rows.map(HomeworkScore.fromJson).toList();
-
-      final result = <String, HomeworkScore>{};
-      for (final score in scores) {
-        result.putIfAbsent(score.homeworkSetId, () => score);
-      }
-      return result;
-    } catch (e) {
-      debugPrint('Error fetching user homework score map: $e');
-      return <String, HomeworkScore>{};
+    var query = _supabase.from('homework_scores').select().eq('user_id', userId);
+    if (homeworkIds != null && homeworkIds.isNotEmpty) {
+      query = query.inFilter('homework_id', homeworkIds);
     }
+    final rows = List<Map<String, dynamic>>.from(await query);
+    return {
+      for (final score in rows.map(HomeworkScore.fromJson))
+        score.homeworkSetId: score,
+    };
   }
 
   Future<HomeworkScore?> getCurrentUserHomeworkScore(String homeworkId) async {
@@ -104,322 +108,232 @@ class HomeworkRepository {
     return map[homeworkId];
   }
 
+  /// Best score per student, best first. Names come from the database function
+  /// because students can't read each other's profiles.
   Future<List<HomeworkScore>> getHomeworkLeaderboard(
     String homeworkId, {
     int limit = 100,
   }) async {
-    try {
-      final response = await _supabase
-          .from('homework_scores')
-          .select('*, profiles(full_name, username, avatar_url)')
-          .eq('homework_id', homeworkId)
-          .order('score', ascending: false)
-          .order('time_taken_seconds', ascending: true)
-          .limit(limit);
-      final rows = List<Map<String, dynamic>>.from(response);
-      return rows.map(HomeworkScore.fromJson).toList();
-    } catch (e) {
-      debugPrint('Error fetching homework leaderboard: $e');
-      return [];
-    }
+    final response = await _supabase.rpc(
+      'get_homework_leaderboard',
+      params: {'p_homework_id': homeworkId, 'p_limit': limit},
+    );
+    final rows = List<Map<String, dynamic>>.from(response as List);
+    return rows.map(HomeworkScore.fromJson).toList();
   }
 
-  Future<int?> getCurrentUserRank({
-    required String homeworkId,
-  }) async {
-    final userId = _supabase.auth.currentUser?.id;
-    if (userId == null) return null;
-
+  /// Homework id -> the current student's rank.
+  Future<Map<String, int>> getCurrentUserRanks() async {
     try {
-      final response = await _supabase
-          .from('homework_scores')
-          .select('user_id')
-          .eq('homework_id', homeworkId)
-          .order('score', ascending: false)
-          .order('time_taken_seconds', ascending: true)
-          .range(0, 4999);
-      final rows = List<Map<String, dynamic>>.from(response);
-      for (var i = 0; i < rows.length; i++) {
-        if ((rows[i]['user_id']).toString() == userId) {
-          return i + 1;
-        }
-      }
-      return null;
+      final response = await _supabase.rpc('get_my_homework_ranks');
+      final rows = List<Map<String, dynamic>>.from(response as List);
+      return {
+        for (final row in rows)
+          row['homework_id'].toString(): (row['rank'] as num).toInt(),
+      };
     } catch (e) {
-      debugPrint('Error fetching current user rank: $e');
-      return null;
+      debugPrint('Error fetching homework ranks: $e');
+      return <String, int>{};
     }
   }
 
   Future<List<Question>> getHomeworkQuestions(String homeworkSetId) async {
-    try {
-      final links = await _supabase
-          .from('homework_questions')
-          .select('question_id, order_index')
-          .eq('homework_id', homeworkSetId)
-          .order('order_index', ascending: true)
-          .order('id', ascending: true);
-      final linkRows = List<Map<String, dynamic>>.from(links);
-      final questionIds = linkRows
+    final links = await _supabase
+        .from('homework_questions')
+        .select('question_id, order_index')
+        .eq('homework_id', homeworkSetId)
+        .order('order_index', ascending: true)
+        .order('id', ascending: true);
+    return _getQuestionsInOrder(
+      List<Map<String, dynamic>>.from(links)
           .map((row) => row['question_id'] as int?)
           .whereType<int>()
-          .toList();
-      if (questionIds.isEmpty) return [];
-
-      final response = await _supabase
-          .from('questions')
-          .select()
-          .inFilter('id', questionIds);
-      final rows = List<Map<String, dynamic>>.from(response);
-      final questions = rows.map(Question.fromJson).toList();
-      final questionOrder = <int, int>{};
-      for (var i = 0; i < questionIds.length; i++) {
-        questionOrder[questionIds[i]] = i;
-      }
-      questions.sort((a, b) {
-        final aIndex = questionOrder[a.id] ?? 1 << 30;
-        final bIndex = questionOrder[b.id] ?? 1 << 30;
-        return aIndex.compareTo(bIndex);
-      });
-      return questions;
-    } catch (e) {
-      debugPrint('Error fetching homework questions: $e');
-      return [];
-    }
-  }
-
-  Future<List<Question>> getPreparedHomeworkQuestions(HomeworkSet homework) async {
-    final questions = await getHomeworkQuestions(homework.id);
-    if (questions.isEmpty) return questions;
-
-    final prepared = List<Question>.from(questions);
-    if (homework.shuffleQuestions) {
-      prepared.shuffle();
-    }
-    return prepared;
-  }
-
-  Future<HomeworkAttemptResult> submitHomeworkAttempt({
-    required HomeworkSet homework,
-    required List<Question> questions,
-    required Map<int, bool> userAnswers,
-    required int durationSeconds,
-  }) async {
-    final userId = _supabase.auth.currentUser?.id;
-    if (userId == null) {
-      throw Exception('User not authenticated.');
-    }
-
-    int wrongCount = 0;
-    int correctCount = 0;
-    int unansweredCount = 0;
-
-    final List<Map<String, dynamic>> answersData = [];
-    for (int i = 0; i < questions.length; i++) {
-      final question = questions[i];
-      final selected = userAnswers[i];
-      final isUnanswered = selected == null;
-      final isCorrect = selected != null && selected == question.isTrue;
-
-      if (isUnanswered) {
-        unansweredCount++;
-      } else if (isCorrect) {
-        correctCount++;
-      } else {
-        wrongCount++;
-      }
-
-      answersData.add({
-        'user_id': userId,
-        'question_id': question.id,
-        'selected_true': selected ?? false,
-        'is_correct': isCorrect,
-      });
-    }
-
-    final totalErrors = wrongCount + unansweredCount;
-    final isPassed = totalErrors <= 4;
-    final score = questions.isEmpty ? 0.0 : (correctCount / questions.length) * 100.0;
-
-    final sessionInsert = await _supabase
-        .from('quiz_sessions')
-        .insert({
-          'user_id': userId,
-          'mode': 'simulation',
-          'total_questions': questions.length,
-          'errors_count': totalErrors,
-          'is_passed': isPassed,
-          'duration_seconds': durationSeconds,
-        })
-        .select('id')
-        .single();
-
-    final sessionId = (sessionInsert['id']).toString();
-    for (final row in answersData) {
-      row['session_id'] = sessionId;
-    }
-    if (answersData.isNotEmpty) {
-      await _supabase.from('quiz_answers').insert(answersData);
-    }
-
-    try {
-      await _supabase.from('homework_scores').upsert(
-        {
-          'homework_id': homework.id,
-          'user_id': userId,
-          'session_id': sessionId,
-          'score': double.parse(score.toStringAsFixed(2)),
-          'correct_count': correctCount,
-          'wrong_count': wrongCount,
-          'unanswered_count': unansweredCount,
-          'time_taken_seconds': durationSeconds,
-          'submitted_at': DateTime.now().toUtc().toIso8601String(),
-        },
-        onConflict: 'homework_id,user_id',
-      );
-    } on PostgrestException catch (e) {
-      if (e.code == '42501') {
-        throw Exception(
-          'Retry submission is blocked by homework_scores RLS update policy.',
-        );
-      }
-      rethrow;
-    }
-
-    return HomeworkAttemptResult(
-      homeworkId: homework.id,
-      sessionId: sessionId,
-      correctCount: correctCount,
-      wrongCount: wrongCount,
-      unansweredCount: unansweredCount,
-      totalQuestions: questions.length,
-      score: score,
-      durationSeconds: durationSeconds,
-      submittedAt: DateTime.now(),
+          .toList(),
     );
   }
 
-  Future<String?> createHomework({
-    required String title,
-    String? description,
-    required int timeLimitMinutes,
-    DateTime? startsAt,
-    DateTime? endsAt,
-    required bool shuffleQuestions,
-    required bool retryAllowed,
-    bool isDraft = false,
-    required List<int> questionIds,
-  }) async {
-    if (questionIds.isEmpty) {
-      throw Exception('Cannot create homework without questions.');
-    }
-
-    final userId = _supabase.auth.currentUser?.id;
-    if (userId == null) {
-      throw Exception('User not authenticated.');
-    }
-
-    final setPayload = {
-      'title': title,
-      'description': description,
-      'question_count': questionIds.length,
-      'time_limit_minutes': timeLimitMinutes,
-      'start_at': startsAt?.toIso8601String(),
-      'end_at': endsAt?.toIso8601String(),
-      'shuffle_questions': shuffleQuestions,
-      'shuffle_answers': false,
-      'retry_allowed': retryAllowed,
-      'status': _resolveStatus(
-        isDraft: isDraft,
-        startsAt: startsAt,
-        endsAt: endsAt,
-      ),
-      'created_by': userId,
+  Future<List<Question>> _getQuestionsInOrder(List<int> ids) async {
+    if (ids.isEmpty) return [];
+    final response =
+        await _supabase.from('questions').select().inFilter('id', ids);
+    final byId = {
+      for (final row in List<Map<String, dynamic>>.from(response))
+        row['id'] as int: Question.fromJson(row),
     };
-
-    final insertedSet = await _supabase
-        .from('homework_sets')
-        .insert(setPayload)
-        .select('id')
-        .single();
-
-    final homeworkSetId = (insertedSet['id']).toString();
-    final linkPayload = questionIds.asMap().entries.map((entry) {
-      return {
-        'homework_id': homeworkSetId,
-        'question_id': entry.value,
-        'order_index': entry.key,
-      };
-    }).toList();
-
-    await _supabase.from('homework_questions').insert(linkPayload);
-    return homeworkSetId;
+    return ids.map((id) => byId[id]).whereType<Question>().toList();
   }
 
-  Future<bool> updateHomework({
-    required String homeworkSetId,
+  /// The questions and given answers of a finished homework, for the review.
+  Future<({List<Question> questions, Map<int, bool> answers})> getScoreAnswers(
+    HomeworkScore score,
+  ) async {
+    final sessionId = score.sessionId;
+    if (sessionId == null) return (questions: <Question>[], answers: <int, bool>{});
+    final rows = List<Map<String, dynamic>>.from(
+      await _supabase
+          .from('quiz_answers')
+          .select('question_id, selected_true, is_correct')
+          .eq('session_id', sessionId)
+          .order('id', ascending: true),
+    );
+    final questions = await _getQuestionsInOrder(
+      rows.map((row) => row['question_id'] as int).toList(),
+    );
+    final byId = {for (final row in rows) row['question_id'] as int: row};
+    final answers = <int, bool>{};
+    for (var i = 0; i < questions.length; i++) {
+      final row = byId[questions[i].id]!;
+      final selected = row['selected_true'] as bool;
+      // Unanswered questions are stored as "false" and wrong. That can't have
+      // been a real answer when "false" is right, so leave it unanswered.
+      final unanswered =
+          row['is_correct'] != true && selected == questions[i].isTrue;
+      if (!unanswered) answers[i] = selected;
+    }
+    return (questions: questions, answers: answers);
+  }
+
+  /// Answers saved on this phone for an attempt whose time is still running.
+  Future<bool> hasOpenProgress(String homeworkId) async {
+    final saved = await _progressStore.load(_userId, homeworkId);
+    return saved != null && !saved.isExpired;
+  }
+
+  /// Starts an attempt, or continues the open one with the same clock.
+  Future<HomeworkAttempt> startAttempt(HomeworkSet homework) async {
+    final Map<String, dynamic> data;
+    try {
+      data = Map<String, dynamic>.from(
+        await _supabase.rpc(
+          'start_homework',
+          params: {'p_homework_id': homework.id},
+        ) as Map,
+      );
+    } on PostgrestException catch (e) {
+      throw HomeworkException.from(e);
+    }
+
+    final attemptId = data['attempt_id'] as String;
+    final deadline = DateTime.now()
+        .add(Duration(seconds: (data['seconds_left'] as num).toInt()));
+    var ids = List<int>.from(data['question_ids'] as List);
+
+    final saved = await _progressStore.load(_userId, homework.id);
+    final continued = saved != null && saved.attemptId == attemptId;
+    if (continued) {
+      ids = saved.questionIds;
+    } else if (homework.shuffleQuestions) {
+      ids.shuffle();
+    }
+
+    final questions = await _getQuestionsInOrder(ids);
+    if (questions.isEmpty) {
+      throw const HomeworkException(HomeworkError.noQuestions);
+    }
+    final progress = HomeworkProgress(
+      attemptId: attemptId,
+      homeworkId: homework.id,
+      deadline: deadline,
+      questionIds: questions.map((q) => q.id).toList(),
+      answers: continued ? saved.answers : null,
+    );
+    await _progressStore.save(_userId, progress);
+    return HomeworkAttempt(
+      progress: progress,
+      questions: questions,
+      timeLimitSeconds: (data['time_limit_seconds'] as num).toInt(),
+    );
+  }
+
+  Future<void> saveProgress(HomeworkProgress progress) =>
+      _progressStore.save(_userId, progress);
+
+  /// Sends the answers. The database works out the score, and sending the same
+  /// attempt twice returns the first result.
+  Future<HomeworkAttemptResult> submitAttempt(HomeworkProgress progress) async {
+    final userId = _userId;
+    try {
+      final data = Map<String, dynamic>.from(
+        await _supabase.rpc(
+          'submit_homework',
+          params: {
+            'p_attempt_id': progress.attemptId,
+            'p_answers':
+                progress.answers.map((id, value) => MapEntry('$id', value)),
+          },
+        ) as Map,
+      );
+      await _progressStore.remove(userId, progress.homeworkId);
+      return HomeworkAttemptResult(
+        score: HomeworkScore.fromJson({
+          ...data,
+          'id': progress.attemptId,
+          'homework_id': progress.homeworkId,
+          'user_id': userId,
+        }),
+        bestScorePercentage: (data['best_score'] as num).round(),
+      );
+    } on PostgrestException catch (e) {
+      final error = HomeworkException.from(e);
+      if (error.error == HomeworkError.attemptInvalid) {
+        await _progressStore.remove(userId, progress.homeworkId);
+      }
+      throw error;
+    }
+  }
+
+  /// Sends saved answers whose time ran out while the app was closed or
+  /// offline. Returns the homework ids that were sent.
+  Future<Set<String>> submitExpiredProgress() async {
+    final sent = <String>{};
+    for (final progress in await _progressStore.loadAll(_userId)) {
+      if (!progress.isExpired) continue;
+      try {
+        await submitAttempt(progress);
+        sent.add(progress.homeworkId);
+      } on HomeworkException catch (e) {
+        // Too late to count: the saved copy is already removed.
+        if (e.error != HomeworkError.attemptInvalid) rethrow;
+      }
+    }
+    return sent;
+  }
+
+  /// Creates ([homeworkSetId] null) or updates homework together with its
+  /// questions, in one step.
+  Future<void> saveHomework({
+    String? homeworkSetId,
     required String title,
     String? description,
     required int timeLimitMinutes,
+    required bool startNow,
     DateTime? startsAt,
     DateTime? endsAt,
     required bool shuffleQuestions,
     required bool retryAllowed,
-    bool isDraft = false,
+    required bool isDraft,
     required List<int> questionIds,
   }) async {
-    if (questionIds.isEmpty) {
-      throw Exception('Cannot save homework without questions.');
-    }
-
-    final payload = {
-      'title': title,
-      'description': description,
-      'question_count': questionIds.length,
-      'time_limit_minutes': timeLimitMinutes,
-      'start_at': startsAt?.toIso8601String(),
-      'end_at': endsAt?.toIso8601String(),
-      'shuffle_questions': shuffleQuestions,
-      'shuffle_answers': false,
-      'retry_allowed': retryAllowed,
-      'status': _resolveStatus(
-        isDraft: isDraft,
-        startsAt: startsAt,
-        endsAt: endsAt,
-      ),
-      'updated_at': DateTime.now().toIso8601String(),
-    };
-
-    await _supabase.from('homework_sets').update(payload).eq('id', homeworkSetId);
-    await _supabase
-        .from('homework_questions')
-        .delete()
-        .eq('homework_id', homeworkSetId);
-    await _supabase.from('homework_questions').insert(questionIds
-        .asMap()
-        .entries
-        .map(
-          (entry) => {
-            'homework_id': homeworkSetId,
-            'question_id': entry.value,
-            'order_index': entry.key,
-          },
-        )
-        .toList());
-    return true;
+    await _supabase.rpc('admin_save_homework', params: {
+      'p_id': homeworkSetId,
+      'p_title': title,
+      'p_description': description,
+      'p_time_limit_minutes': timeLimitMinutes,
+      'p_start_now': startNow,
+      // Always UTC: a local time without its zone is read as UTC.
+      'p_start_at': startsAt?.toUtc().toIso8601String(),
+      'p_end_at': endsAt?.toUtc().toIso8601String(),
+      'p_shuffle_questions': shuffleQuestions,
+      'p_retry_allowed': retryAllowed,
+      'p_is_draft': isDraft,
+      'p_question_ids': questionIds,
+    });
   }
 
   Future<bool> deleteHomework(String homeworkSetId) async {
     try {
       await _supabase
-          .from('homework_questions')
-          .delete()
-          .eq('homework_id', homeworkSetId);
-      await _supabase
-          .from('homework_scores')
-          .delete()
-          .eq('homework_id', homeworkSetId);
-      await _supabase.from('homework_sets').delete().eq('id', homeworkSetId);
+          .rpc('admin_delete_homework', params: {'p_id': homeworkSetId});
       return true;
     } catch (e) {
       debugPrint('Error deleting homework: $e');
@@ -446,24 +360,6 @@ class HomeworkRepository {
     return rows.map(TheoryCard.fromJson).toList();
   }
 
-  Future<List<Question>> getQuestionsByTheoryCard(int theoryCardId) async {
-    final card = await _supabase
-        .from('theory_cards')
-        .select('subtopic_id')
-        .eq('id', theoryCardId)
-        .single();
-    final subtopicId = card['subtopic_id'] as int?;
-    if (subtopicId == null) return [];
-
-    final response = await _supabase
-        .from('questions')
-        .select()
-        .eq('subtopic_id', subtopicId)
-        .order('id', ascending: true);
-    final rows = List<Map<String, dynamic>>.from(response);
-    return rows.map(Question.fromJson).toList();
-  }
-
   Future<List<Question>> getQuestionsBySubtopicPaged({
     required int subtopicId,
     String? searchQuery,
@@ -476,9 +372,13 @@ class HomeworkRepository {
         .eq('subtopic_id', subtopicId);
 
     if (searchQuery != null && searchQuery.trim().isNotEmpty) {
-      final q = searchQuery.trim();
+      // Quoted, so commas and brackets in the search don't break the filter.
+      final q = searchQuery
+          .trim()
+          .replaceAll(r'\', r'\\')
+          .replaceAll('"', r'\"');
       query = query.or(
-        'text_it.ilike.%$q%,text_en.ilike.%$q%,text_bn.ilike.%$q%',
+        'text_it.ilike."%$q%",text_en.ilike."%$q%",text_bn.ilike."%$q%"',
       );
     }
 
@@ -489,122 +389,133 @@ class HomeworkRepository {
     return rows.map(Question.fromJson).toList();
   }
 
+  /// Random questions from the whole question bank.
   Future<List<Question>> getRandomQuestionsToFill({
     required List<int> selectedQuestionIds,
     required int targetCount,
   }) async {
     if (targetCount <= selectedQuestionIds.length) return [];
-    final needed = targetCount - selectedQuestionIds.length;
+    final response = await _supabase.rpc('admin_random_questions', params: {
+      'p_exclude': selectedQuestionIds,
+      'p_count': targetCount - selectedQuestionIds.length,
+    });
+    return List<Map<String, dynamic>>.from(response as List)
+        .map(Question.fromJson)
+        .toList();
+  }
 
-    // Pull a larger randomizable pool and shuffle client-side.
-    final response = await _supabase.from('questions').select().limit(needed * 8);
-    final rows = List<Map<String, dynamic>>.from(response);
-    rows.shuffle();
+  /// Random questions from these chapters only, shared equally between them.
+  /// Returns fewer when the chapters don't have enough.
+  Future<List<Question>> getRandomQuestionsFromChapters({
+    required Set<int> chapterIds,
+    required Set<int> selectedQuestionIds,
+    required int count,
+  }) async {
+    if (count <= 0 || chapterIds.isEmpty) return [];
+    // A chapter's questions hang on its theory cards.
+    final cards = await _supabase
+        .from('theory_cards')
+        .select('chapter_id, subtopic_id')
+        .inFilter('chapter_id', chapterIds.toList())
+        .not('subtopic_id', 'is', null);
+    final chapterOf = {
+      for (final card in List<Map<String, dynamic>>.from(cards))
+        card['subtopic_id'] as int: card['chapter_id'] as int,
+    };
+    if (chapterOf.isEmpty) return [];
 
-    final excluded = selectedQuestionIds.toSet();
-    final picked = <Question>[];
-    for (final row in rows) {
-      final q = Question.fromJson(row);
-      if (!excluded.contains(q.id)) {
-        picked.add(q);
+    // The server returns at most 1000 rows at a time.
+    const pageSize = 1000;
+    final idsByChapter = <int, List<int>>{};
+    for (var from = 0;; from += pageSize) {
+      final rows = List<Map<String, dynamic>>.from(
+        await _supabase
+            .from('questions')
+            .select('id, subtopic_id')
+            .inFilter('subtopic_id', chapterOf.keys.toList())
+            .order('id', ascending: true)
+            .range(from, from + pageSize - 1),
+      );
+      for (final row in rows) {
+        final id = row['id'] as int;
+        if (selectedQuestionIds.contains(id)) continue;
+        idsByChapter
+            .putIfAbsent(chapterOf[row['subtopic_id']]!, () => [])
+            .add(id);
       }
-      if (picked.length >= needed) break;
+      if (rows.length < pageSize) break;
     }
-    return picked;
-  }
-
-  Future<List<HomeworkSet>> getHomeworkSetsByLifecycle(
-    HomeworkLifecycle lifecycle,
-  ) async {
-    final all = await getHomeworkSets();
-    final result = all.where((h) => h.lifecycle == lifecycle).toList();
-    if (lifecycle == HomeworkLifecycle.active ||
-        lifecycle == HomeworkLifecycle.upcoming ||
-        lifecycle == HomeworkLifecycle.completed) {
-      result.sort((a, b) {
-        final aTime = a.startsAt ?? a.createdAt;
-        final bTime = b.startsAt ?? b.createdAt;
-        return bTime.compareTo(aTime);
-      });
-    }
-    return result;
-  }
-
-  Future<int> getSubmissionCount(String homeworkSetId) async {
-    try {
-      final response = await _supabase
-          .from('homework_scores')
-          .select('id')
-          .eq('homework_id', homeworkSetId)
-          .count(CountOption.exact);
-      return response.count;
-    } catch (e) {
-      debugPrint('Error fetching submission count: $e');
-      return 0;
-    }
-  }
-
-  Future<HomeworkSet> enrichHomeworkStats(HomeworkSet set) async {
-    final submissionCount = await getSubmissionCount(set.id);
-    return HomeworkSet(
-      id: set.id,
-      title: set.title,
-      description: set.description,
-      timeLimitMinutes: set.timeLimitMinutes,
-      startsAt: set.startsAt,
-      endsAt: set.endsAt,
-      shuffleQuestions: set.shuffleQuestions,
-      retryAllowed: set.retryAllowed,
-      status: set.status,
-      isDraft: set.isDraft,
-      createdBy: set.createdBy,
-      createdAt: set.createdAt,
-      questionCount: set.questionCount,
-      submissionCount: submissionCount,
+    return _getQuestionsInOrder(
+      pickEvenly(idsByChapter.values, count, Random()),
     );
   }
 
-  String _resolveStatus({
-    required bool isDraft,
-    DateTime? startsAt,
-    DateTime? endsAt,
-  }) {
-    if (isDraft) return 'draft';
-
-    final now = DateTime.now().toUtc();
-    final start = startsAt?.toUtc();
-    final end = endsAt?.toUtc();
-
-    if (start != null && start.isAfter(now)) {
-      return 'scheduled';
+  /// Takes [count] random ids, one from each group in turn, in random order.
+  @visibleForTesting
+  static List<int> pickEvenly(
+    Iterable<List<int>> groups,
+    int count,
+    Random random,
+  ) {
+    final pools = [
+      for (final group in groups) [...group]..shuffle(random),
+    ]..shuffle(random);
+    final picked = <int>[];
+    while (picked.length < count && pools.any((p) => p.isNotEmpty)) {
+      for (final pool in pools) {
+        if (picked.length == count) break;
+        if (pool.isNotEmpty) picked.add(pool.removeLast());
+      }
     }
-    if (end != null && end.isBefore(now)) {
-      return 'completed';
-    }
-    return 'active';
+    return picked..shuffle(random);
   }
+}
+
+enum HomeworkError { notOpen, closed, attemptUsed, attemptInvalid, noQuestions, other }
+
+class HomeworkException implements Exception {
+  const HomeworkException(this.error, [this.message = '']);
+
+  factory HomeworkException.from(PostgrestException e) {
+    final error = switch (e.message) {
+      'homework_not_open' => HomeworkError.notOpen,
+      'homework_closed' => HomeworkError.closed,
+      'homework_attempt_used' => HomeworkError.attemptUsed,
+      'homework_attempt_invalid' => HomeworkError.attemptInvalid,
+      'homework_no_questions' => HomeworkError.noQuestions,
+      _ => HomeworkError.other,
+    };
+    return HomeworkException(error, e.message);
+  }
+
+  final HomeworkError error;
+  final String message;
+
+  @override
+  String toString() => message.isEmpty ? error.name : message;
+}
+
+class HomeworkAttempt {
+  const HomeworkAttempt({
+    required this.progress,
+    required this.questions,
+    required this.timeLimitSeconds,
+  });
+
+  final HomeworkProgress progress;
+  final List<Question> questions;
+  final int timeLimitSeconds;
 }
 
 class HomeworkAttemptResult {
   const HomeworkAttemptResult({
-    required this.homeworkId,
-    required this.sessionId,
-    required this.correctCount,
-    required this.wrongCount,
-    required this.unansweredCount,
-    required this.totalQuestions,
     required this.score,
-    required this.durationSeconds,
-    required this.submittedAt,
+    required this.bestScorePercentage,
   });
 
-  final String homeworkId;
-  final String sessionId;
-  final int correctCount;
-  final int wrongCount;
-  final int unansweredCount;
-  final int totalQuestions;
-  final double score;
-  final int durationSeconds;
-  final DateTime submittedAt;
+  /// This attempt.
+  final HomeworkScore score;
+
+  /// The score kept for the leaderboard.
+  final int bestScorePercentage;
 }

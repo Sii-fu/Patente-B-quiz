@@ -2470,4 +2470,445 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get adminTitleSection => 'শিরোনাম';
+
+  @override
+  String get hwTodo => 'বাকি';
+
+  @override
+  String get hwDone => 'সম্পন্ন';
+
+  @override
+  String get hwPassed => 'পাস';
+
+  @override
+  String get hwNotPassed => 'পাস হয়নি';
+
+  @override
+  String get hwMissed => 'মিস হয়েছে';
+
+  @override
+  String get hwContinue => 'চালিয়ে যান';
+
+  @override
+  String hwTodayAt(String time) {
+    return 'আজ, $time';
+  }
+
+  @override
+  String hwTomorrowAt(String time) {
+    return 'আগামীকাল, $time';
+  }
+
+  @override
+  String hwYesterdayAt(String time) {
+    return 'গতকাল, $time';
+  }
+
+  @override
+  String hwEnds(String when) {
+    return 'শেষ: $when';
+  }
+
+  @override
+  String hwEnded(String when) {
+    return 'শেষ হয়েছে: $when';
+  }
+
+  @override
+  String hwStarts(String when) {
+    return 'শুরু: $when';
+  }
+
+  @override
+  String get hwNoDeadline => 'কোনো শেষ সময় নেই';
+
+  @override
+  String hwTimeLeft(String time) {
+    return '$time বাকি';
+  }
+
+  @override
+  String hwQuestionsAndTime(int count, int minutes) {
+    return '$countটি প্রশ্ন, $minutes মিনিট';
+  }
+
+  @override
+  String hwMistakes(int count) {
+    return 'ভুল: $count';
+  }
+
+  @override
+  String hwRankShort(int rank) {
+    return 'র‍্যাঙ্ক: $rank';
+  }
+
+  @override
+  String get hwPassRule => 'পাস করতে অন্তত ৯০% সঠিক উত্তর লাগবে।';
+
+  @override
+  String get hwOneAttempt => 'শুধু একবার দেওয়া যাবে';
+
+  @override
+  String get hwRetryUntilEnd => 'শেষ সময় পর্যন্ত আবার দেওয়া যাবে';
+
+  @override
+  String hwTimeLimitInfo(int minutes) {
+    return 'শুরু করার পর $minutes মিনিট';
+  }
+
+  @override
+  String hwQuestionsInfo(int count) {
+    return '$countটি প্রশ্ন';
+  }
+
+  @override
+  String get hwNothingTodo => 'এখন কোনো হোমওয়ার্ক বাকি নেই';
+
+  @override
+  String get hwNothingUpcoming => 'সামনে কোনো হোমওয়ার্ক নেই';
+
+  @override
+  String get hwNothingDone => 'শেষ করা হোমওয়ার্ক এখানে দেখা যাবে';
+
+  @override
+  String hwTodoCount(int count) {
+    return '$countটি বাকি';
+  }
+
+  @override
+  String get hwUnansweredWarning =>
+      'উত্তর না দেওয়া প্রশ্ন ভুল হিসেবে ধরা হবে।';
+
+  @override
+  String get hwYou => 'আপনি';
+
+  @override
+  String get hwAdminActive => 'চলমান';
+
+  @override
+  String get hwAdminScheduled => 'নির্ধারিত';
+
+  @override
+  String get hwAdminDrafts => 'খসড়া';
+
+  @override
+  String get hwAdminEnded => 'শেষ';
+
+  @override
+  String get hwAdminNew => 'নতুন হোমওয়ার্ক';
+
+  @override
+  String get hwAdminEditTitle => 'হোমওয়ার্ক সম্পাদনা';
+
+  @override
+  String get hwAdminDuplicate => 'কপি করুন';
+
+  @override
+  String hwAdminCopyOf(String title) {
+    return '$title (কপি)';
+  }
+
+  @override
+  String get hwAdminSeeResults => 'ফলাফল দেখুন';
+
+  @override
+  String hwAdminStudentsDone(int done, int total) {
+    return '$total জনের মধ্যে $done জন করেছে';
+  }
+
+  @override
+  String hwAdminSubmissions(int done) {
+    return 'করেছে: $done জন';
+  }
+
+  @override
+  String get hwAdminNotPublished => 'শিক্ষার্থীরা এখনও দেখতে পাচ্ছে না';
+
+  @override
+  String get hwAdminNoActive => 'কোনো চলমান হোমওয়ার্ক নেই';
+
+  @override
+  String get hwAdminNoScheduled => 'কোনো নির্ধারিত হোমওয়ার্ক নেই';
+
+  @override
+  String get hwAdminNoDrafts => 'কোনো খসড়া নেই';
+
+  @override
+  String get hwAdminNoEnded => 'শেষ হওয়া কোনো হোমওয়ার্ক নেই';
+
+  @override
+  String get hwAdminDeleteTitle => 'এই হোমওয়ার্ক মুছবেন?';
+
+  @override
+  String get hwAdminDeleted => 'হোমওয়ার্ক মুছে ফেলা হয়েছে';
+
+  @override
+  String get hwAdminDeleteFailed => 'হোমওয়ার্ক মুছা যায়নি';
+
+  @override
+  String get hwResults => 'ফলাফল';
+
+  @override
+  String get hwResultsNotDone => 'করেনি';
+
+  @override
+  String get hwResultsMistakes => 'ভুল';
+
+  @override
+  String get hwResultsAverage => 'গড়';
+
+  @override
+  String get hwResultsPassed => 'পাস';
+
+  @override
+  String get hwResultsNobodyYet => 'এখনও কেউ করেনি';
+
+  @override
+  String get hwResultsEveryoneDone => 'সব শিক্ষার্থী করেছে';
+
+  @override
+  String get hwResultsNoMistakes => 'দেখানোর মতো কোনো ভুল নেই';
+
+  @override
+  String hwResultsMissedBy(int missed, int total) {
+    return '$total জনের মধ্যে $missed জন ভুল করেছে';
+  }
+
+  @override
+  String hwResultsTries(int count) {
+    return 'চেষ্টা: $count বার';
+  }
+
+  @override
+  String get hwResultsNoName => 'নাম নেই';
+
+  @override
+  String get hwResultsNoPhone => 'ফোন নম্বর নেই';
+
+  @override
+  String get hwResultsRemind => 'WhatsApp-এ মনে করিয়ে দিন';
+
+  @override
+  String hwReminderText(String name, String title, String when) {
+    return 'আসসালামু আলাইকুম $name, \"$title\" হোমওয়ার্কটি করতে ভুলবেন না। শেষ সময়: $when।';
+  }
+
+  @override
+  String get hwFormTitle => 'শিরোনাম';
+
+  @override
+  String get hwFormTitleRequired => 'একটি শিরোনাম লিখুন';
+
+  @override
+  String get hwFormDescription => 'শিক্ষার্থীদের জন্য নোট (ঐচ্ছিক)';
+
+  @override
+  String get hwFormWhen => 'কখন';
+
+  @override
+  String get hwFormStartNow => 'প্রকাশ করলেই শুরু হবে';
+
+  @override
+  String get hwFormStartsAt => 'শুরু';
+
+  @override
+  String get hwFormEndsAt => 'শেষ';
+
+  @override
+  String get hwFormOpenFor => 'কতক্ষণ খোলা থাকবে';
+
+  @override
+  String hwFormHours(int count) {
+    return '$count ঘণ্টা';
+  }
+
+  @override
+  String hwFormDays(int count) {
+    return '$count দিন';
+  }
+
+  @override
+  String get hwFormOneDay => '১ দিন';
+
+  @override
+  String get hwFormPhoneTime => 'সময় এই ফোনের ঘড়ি অনুযায়ী।';
+
+  @override
+  String get hwFormQuestions => 'প্রশ্ন';
+
+  @override
+  String hwFormChosen(int count, int target) {
+    return '$targetটির মধ্যে $countটি বাছাই হয়েছে';
+  }
+
+  @override
+  String get hwFormChangeTarget => 'সংখ্যা বদলান';
+
+  @override
+  String get hwFormChoose => 'প্রশ্ন বাছুন';
+
+  @override
+  String get hwFormAutoFill => 'বাকিগুলো এলোমেলো নিন';
+
+  @override
+  String get hwFillTitle => 'কোন কোন অধ্যায়?';
+
+  @override
+  String hwFillInfo(int count) {
+    return 'এক বা একাধিক অধ্যায় বাছুন। $countটি এলোমেলো প্রশ্ন যোগ হবে, অধ্যায়গুলোর মধ্যে সমান ভাগে।';
+  }
+
+  @override
+  String get hwFillAll => 'সব অধ্যায়';
+
+  @override
+  String hwFillChosen(int count) {
+    return 'বাছাই করা অধ্যায়: $countটি';
+  }
+
+  @override
+  String get hwFillAction => 'এলোমেলো নিন';
+
+  @override
+  String hwFillNotEnough(int count) {
+    return 'প্রশ্ন যোগ হয়েছে: $countটি। এই অধ্যায়গুলোতে আর প্রশ্ন নেই।';
+  }
+
+  @override
+  String get hwFormViewChosen => 'বাছাই করা প্রশ্ন দেখুন';
+
+  @override
+  String get hwFormRules => 'নিয়ম';
+
+  @override
+  String get hwFormTimeLimit => 'সময়সীমা';
+
+  @override
+  String hwFormMinutes(int count) {
+    return '$count মিনিট';
+  }
+
+  @override
+  String get hwFormShuffle => 'প্রশ্ন এলোমেলো করুন';
+
+  @override
+  String get hwFormShuffleHint => 'প্রতিটি শিক্ষার্থী আলাদা ক্রমে পাবে';
+
+  @override
+  String get hwFormRetry => 'আবার দেওয়ার সুযোগ';
+
+  @override
+  String get hwFormRetryHint => 'সেরা স্কোর রাখা হবে';
+
+  @override
+  String get hwFormSaveDraft => 'খসড়া রাখুন';
+
+  @override
+  String get hwFormPublish => 'প্রকাশ করুন';
+
+  @override
+  String get hwFormSaveChanges => 'পরিবর্তন সংরক্ষণ করুন';
+
+  @override
+  String get hwFormMoveToDrafts => 'শিক্ষার্থীদের থেকে লুকান (খসড়ায় নিন)';
+
+  @override
+  String get hwFormPublished => 'হোমওয়ার্ক প্রকাশ হয়েছে';
+
+  @override
+  String get hwFormDraftSaved => 'খসড়া সংরক্ষিত হয়েছে';
+
+  @override
+  String get hwFormChangesSaved => 'পরিবর্তন সংরক্ষিত হয়েছে';
+
+  @override
+  String get hwFormNotSaved => 'হোমওয়ার্ক সংরক্ষণ হয়নি।';
+
+  @override
+  String get hwFormNoQuestions => 'অন্তত একটি প্রশ্ন বাছুন।';
+
+  @override
+  String get hwFormEndBeforeStart => 'শেষ সময় শুরুর পরে হতে হবে।';
+
+  @override
+  String get hwFormEndPassed => 'শেষ সময় পার হয়ে গেছে। পরের একটি সময় বাছুন।';
+
+  @override
+  String get hwFormFewerTitle => 'কম প্রশ্ন দিয়ে প্রকাশ করবেন?';
+
+  @override
+  String hwFormFewerMessage(int target, int count) {
+    return 'আপনি $targetটি প্রশ্ন চেয়েছিলেন, কিন্তু $countটি বেছেছেন।';
+  }
+
+  @override
+  String hwFormAlreadyDone(int count) {
+    return '$count জন শিক্ষার্থী এটি করে ফেলেছে। প্রশ্ন বদলালে তাদের স্কোর আর ন্যায্য থাকবে না।';
+  }
+
+  @override
+  String get hwFormChangedTitle => 'বদলানো প্রশ্ন সংরক্ষণ করবেন?';
+
+  @override
+  String get hwFormDiscardTitle => 'সংরক্ষণ না করে বের হবেন?';
+
+  @override
+  String get hwFormDiscardMessage => 'আপনার পরিবর্তন হারিয়ে যাবে।';
+
+  @override
+  String get hwFormKeepEditing => 'সম্পাদনা চালিয়ে যান';
+
+  @override
+  String get hwFormLeave => 'বের হন';
+
+  @override
+  String get hwPickChapter => 'অধ্যায় বাছুন';
+
+  @override
+  String get hwPickSearchChapter => 'অধ্যায় খুঁজুন';
+
+  @override
+  String get hwPickSearchCard => 'থিওরি কার্ড খুঁজুন';
+
+  @override
+  String get hwPickSearchQuestion => 'প্রশ্ন খুঁজুন';
+
+  @override
+  String hwPickViewChosen(int count) {
+    return 'বাছাই ($count)';
+  }
+
+  @override
+  String get hwPickDone => 'সম্পন্ন';
+
+  @override
+  String get hwPickSelectAll => 'সব বাছুন';
+
+  @override
+  String get hwPickRemoveAll => 'সব বাদ দিন';
+
+  @override
+  String hwPickAdded(int count) {
+    return 'প্রশ্ন যোগ হয়েছে: $countটি';
+  }
+
+  @override
+  String hwPickTargetReached(int target) {
+    return 'আপনি $targetটি প্রশ্ন বেছেছেন। একটি বাদ দিন অথবা সংখ্যা বদলান।';
+  }
+
+  @override
+  String get hwPickNoQuestions => 'এখানে কোনো প্রশ্ন নেই';
+
+  @override
+  String get hwSubmit => 'জমা দিন';
+
+  @override
+  String get hwQuizSaved => 'আপনার ফলাফল সংরক্ষিত হয়েছে';
+
+  @override
+  String get hwImageUnavailable => 'ছবি পাওয়া যায়নি';
+
+  @override
+  String get hwSeeResult => 'ফলাফল দেখুন';
 }

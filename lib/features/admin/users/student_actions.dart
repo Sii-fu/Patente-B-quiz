@@ -113,9 +113,15 @@ class StudentActions {
   Future<void> call(BuildContext context, String phone) =>
       _open(context, Uri(scheme: 'tel', path: _dialable(phone)));
 
-  Future<void> whatsApp(BuildContext context, String phone) {
-    final digits = _dialable(phone).replaceAll('+', '');
-    return _open(context, Uri.parse('https://wa.me/$digits'));
+  /// Opens the chat, with [text] typed in and ready for the admin to send.
+  Future<void> whatsApp(BuildContext context, String phone, {String? text}) {
+    final number = _dialable(phone);
+    var digits = number.replaceAll('+', '');
+    // WhatsApp needs the country code. Many students typed their Italian
+    // mobile number without it.
+    if (RegExp(r'^3\d{8,9}$').hasMatch(number)) digits = '39$digits';
+    final query = text == null ? '' : '?text=${Uri.encodeComponent(text)}';
+    return _open(context, Uri.parse('https://wa.me/$digits$query'));
   }
 
   void copy(BuildContext context, String value) {

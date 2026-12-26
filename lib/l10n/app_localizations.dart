@@ -4827,6 +4827,762 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Title'**
   String get adminTitleSection;
+
+  /// No description provided for @hwTodo.
+  ///
+  /// In en, this message translates to:
+  /// **'To do'**
+  String get hwTodo;
+
+  /// No description provided for @hwDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get hwDone;
+
+  /// No description provided for @hwPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'Passed'**
+  String get hwPassed;
+
+  /// No description provided for @hwNotPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not passed'**
+  String get hwNotPassed;
+
+  /// No description provided for @hwMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get hwMissed;
+
+  /// No description provided for @hwContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get hwContinue;
+
+  /// No description provided for @hwTodayAt.
+  ///
+  /// In en, this message translates to:
+  /// **'today, {time}'**
+  String hwTodayAt(String time);
+
+  /// No description provided for @hwTomorrowAt.
+  ///
+  /// In en, this message translates to:
+  /// **'tomorrow, {time}'**
+  String hwTomorrowAt(String time);
+
+  /// No description provided for @hwYesterdayAt.
+  ///
+  /// In en, this message translates to:
+  /// **'yesterday, {time}'**
+  String hwYesterdayAt(String time);
+
+  /// No description provided for @hwEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends {when}'**
+  String hwEnds(String when);
+
+  /// No description provided for @hwEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended {when}'**
+  String hwEnded(String when);
+
+  /// No description provided for @hwStarts.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts {when}'**
+  String hwStarts(String when);
+
+  /// No description provided for @hwNoDeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'No deadline'**
+  String get hwNoDeadline;
+
+  /// No description provided for @hwTimeLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} left'**
+  String hwTimeLeft(String time);
+
+  /// No description provided for @hwQuestionsAndTime.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} questions, {minutes} min'**
+  String hwQuestionsAndTime(int count, int minutes);
+
+  /// No description provided for @hwMistakes.
+  ///
+  /// In en, this message translates to:
+  /// **'Mistakes: {count}'**
+  String hwMistakes(int count);
+
+  /// No description provided for @hwRankShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Rank: {rank}'**
+  String hwRankShort(int rank);
+
+  /// No description provided for @hwPassRule.
+  ///
+  /// In en, this message translates to:
+  /// **'To pass you need at least 90% correct.'**
+  String get hwPassRule;
+
+  /// No description provided for @hwOneAttempt.
+  ///
+  /// In en, this message translates to:
+  /// **'One attempt only'**
+  String get hwOneAttempt;
+
+  /// No description provided for @hwRetryUntilEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'You can retry until the deadline'**
+  String get hwRetryUntilEnd;
+
+  /// No description provided for @hwTimeLimitInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} minutes once you start'**
+  String hwTimeLimitInfo(int minutes);
+
+  /// No description provided for @hwQuestionsInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} questions'**
+  String hwQuestionsInfo(int count);
+
+  /// No description provided for @hwNothingTodo.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to do right now'**
+  String get hwNothingTodo;
+
+  /// No description provided for @hwNothingUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'No upcoming homework'**
+  String get hwNothingUpcoming;
+
+  /// No description provided for @hwNothingDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished homework will appear here'**
+  String get hwNothingDone;
+
+  /// No description provided for @hwTodoCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} to do'**
+  String hwTodoCount(int count);
+
+  /// No description provided for @hwUnansweredWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Unanswered questions count as mistakes.'**
+  String get hwUnansweredWarning;
+
+  /// No description provided for @hwYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get hwYou;
+
+  /// No description provided for @hwAdminActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get hwAdminActive;
+
+  /// No description provided for @hwAdminScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled'**
+  String get hwAdminScheduled;
+
+  /// No description provided for @hwAdminDrafts.
+  ///
+  /// In en, this message translates to:
+  /// **'Drafts'**
+  String get hwAdminDrafts;
+
+  /// No description provided for @hwAdminEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get hwAdminEnded;
+
+  /// No description provided for @hwAdminNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New homework'**
+  String get hwAdminNew;
+
+  /// No description provided for @hwAdminEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit homework'**
+  String get hwAdminEditTitle;
+
+  /// No description provided for @hwAdminDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get hwAdminDuplicate;
+
+  /// No description provided for @hwAdminCopyOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} (copy)'**
+  String hwAdminCopyOf(String title);
+
+  /// No description provided for @hwAdminSeeResults.
+  ///
+  /// In en, this message translates to:
+  /// **'See results'**
+  String get hwAdminSeeResults;
+
+  /// No description provided for @hwAdminStudentsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} students done'**
+  String hwAdminStudentsDone(int done, int total);
+
+  /// No description provided for @hwAdminSubmissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Students done: {done}'**
+  String hwAdminSubmissions(int done);
+
+  /// No description provided for @hwAdminNotPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Students can\'t see it yet'**
+  String get hwAdminNotPublished;
+
+  /// No description provided for @hwAdminNoActive.
+  ///
+  /// In en, this message translates to:
+  /// **'No active homework'**
+  String get hwAdminNoActive;
+
+  /// No description provided for @hwAdminNoScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'No scheduled homework'**
+  String get hwAdminNoScheduled;
+
+  /// No description provided for @hwAdminNoDrafts.
+  ///
+  /// In en, this message translates to:
+  /// **'No drafts'**
+  String get hwAdminNoDrafts;
+
+  /// No description provided for @hwAdminNoEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'No ended homework'**
+  String get hwAdminNoEnded;
+
+  /// No description provided for @hwAdminDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this homework?'**
+  String get hwAdminDeleteTitle;
+
+  /// No description provided for @hwAdminDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Homework deleted'**
+  String get hwAdminDeleted;
+
+  /// No description provided for @hwAdminDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete the homework'**
+  String get hwAdminDeleteFailed;
+
+  /// No description provided for @hwResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Results'**
+  String get hwResults;
+
+  /// No description provided for @hwResultsNotDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not done'**
+  String get hwResultsNotDone;
+
+  /// No description provided for @hwResultsMistakes.
+  ///
+  /// In en, this message translates to:
+  /// **'Mistakes'**
+  String get hwResultsMistakes;
+
+  /// No description provided for @hwResultsAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Average'**
+  String get hwResultsAverage;
+
+  /// No description provided for @hwResultsPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'Passed'**
+  String get hwResultsPassed;
+
+  /// No description provided for @hwResultsNobodyYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody has done it yet'**
+  String get hwResultsNobodyYet;
+
+  /// No description provided for @hwResultsEveryoneDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Every student has done it'**
+  String get hwResultsEveryoneDone;
+
+  /// No description provided for @hwResultsNoMistakes.
+  ///
+  /// In en, this message translates to:
+  /// **'No mistakes to show'**
+  String get hwResultsNoMistakes;
+
+  /// No description provided for @hwResultsMissedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed by {missed} of {total}'**
+  String hwResultsMissedBy(int missed, int total);
+
+  /// No description provided for @hwResultsTries.
+  ///
+  /// In en, this message translates to:
+  /// **'Tries: {count}'**
+  String hwResultsTries(int count);
+
+  /// No description provided for @hwResultsNoName.
+  ///
+  /// In en, this message translates to:
+  /// **'No name'**
+  String get hwResultsNoName;
+
+  /// No description provided for @hwResultsNoPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'No phone number'**
+  String get hwResultsNoPhone;
+
+  /// No description provided for @hwResultsRemind.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind on WhatsApp'**
+  String get hwResultsRemind;
+
+  /// No description provided for @hwReminderText.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello {name}, please remember the homework \"{title}\". Deadline: {when}.'**
+  String hwReminderText(String name, String title, String when);
+
+  /// No description provided for @hwFormTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get hwFormTitle;
+
+  /// No description provided for @hwFormTitleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a title'**
+  String get hwFormTitleRequired;
+
+  /// No description provided for @hwFormDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Note for students (optional)'**
+  String get hwFormDescription;
+
+  /// No description provided for @hwFormWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get hwFormWhen;
+
+  /// No description provided for @hwFormStartNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Start as soon as I publish'**
+  String get hwFormStartNow;
+
+  /// No description provided for @hwFormStartsAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts'**
+  String get hwFormStartsAt;
+
+  /// No description provided for @hwFormEndsAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends'**
+  String get hwFormEndsAt;
+
+  /// No description provided for @hwFormOpenFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Open for'**
+  String get hwFormOpenFor;
+
+  /// No description provided for @hwFormHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} hours'**
+  String hwFormHours(int count);
+
+  /// No description provided for @hwFormDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} days'**
+  String hwFormDays(int count);
+
+  /// No description provided for @hwFormOneDay.
+  ///
+  /// In en, this message translates to:
+  /// **'1 day'**
+  String get hwFormOneDay;
+
+  /// No description provided for @hwFormPhoneTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Times use this phone\'s clock.'**
+  String get hwFormPhoneTime;
+
+  /// No description provided for @hwFormQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions'**
+  String get hwFormQuestions;
+
+  /// No description provided for @hwFormChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {target} chosen'**
+  String hwFormChosen(int count, int target);
+
+  /// No description provided for @hwFormChangeTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Change number'**
+  String get hwFormChangeTarget;
+
+  /// No description provided for @hwFormChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose questions'**
+  String get hwFormChoose;
+
+  /// No description provided for @hwFormAutoFill.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill the rest randomly'**
+  String get hwFormAutoFill;
+
+  /// No description provided for @hwFillTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Which chapters?'**
+  String get hwFillTitle;
+
+  /// No description provided for @hwFillInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick one or more chapters. Random questions to add: {count}, shared equally between them.'**
+  String hwFillInfo(int count);
+
+  /// No description provided for @hwFillAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All chapters'**
+  String get hwFillAll;
+
+  /// No description provided for @hwFillChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapters chosen: {count}'**
+  String hwFillChosen(int count);
+
+  /// No description provided for @hwFillAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill randomly'**
+  String get hwFillAction;
+
+  /// No description provided for @hwFillNotEnough.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions added: {count}. These chapters have no more questions.'**
+  String hwFillNotEnough(int count);
+
+  /// No description provided for @hwFormViewChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'View chosen questions'**
+  String get hwFormViewChosen;
+
+  /// No description provided for @hwFormRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules'**
+  String get hwFormRules;
+
+  /// No description provided for @hwFormTimeLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Time limit'**
+  String get hwFormTimeLimit;
+
+  /// No description provided for @hwFormMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String hwFormMinutes(int count);
+
+  /// No description provided for @hwFormShuffle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle questions'**
+  String get hwFormShuffle;
+
+  /// No description provided for @hwFormShuffleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Each student gets a different order'**
+  String get hwFormShuffleHint;
+
+  /// No description provided for @hwFormRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow retries'**
+  String get hwFormRetry;
+
+  /// No description provided for @hwFormRetryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The best score is kept'**
+  String get hwFormRetryHint;
+
+  /// No description provided for @hwFormSaveDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Save draft'**
+  String get hwFormSaveDraft;
+
+  /// No description provided for @hwFormPublish.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish'**
+  String get hwFormPublish;
+
+  /// No description provided for @hwFormSaveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get hwFormSaveChanges;
+
+  /// No description provided for @hwFormMoveToDrafts.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide from students (move to drafts)'**
+  String get hwFormMoveToDrafts;
+
+  /// No description provided for @hwFormPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Homework published'**
+  String get hwFormPublished;
+
+  /// No description provided for @hwFormDraftSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft saved'**
+  String get hwFormDraftSaved;
+
+  /// No description provided for @hwFormChangesSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes saved'**
+  String get hwFormChangesSaved;
+
+  /// No description provided for @hwFormNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Homework not saved.'**
+  String get hwFormNotSaved;
+
+  /// No description provided for @hwFormNoQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one question.'**
+  String get hwFormNoQuestions;
+
+  /// No description provided for @hwFormEndBeforeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'The end must be after the start.'**
+  String get hwFormEndBeforeStart;
+
+  /// No description provided for @hwFormEndPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'The end time has already passed. Choose a later one.'**
+  String get hwFormEndPassed;
+
+  /// No description provided for @hwFormFewerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish with fewer questions?'**
+  String get hwFormFewerTitle;
+
+  /// No description provided for @hwFormFewerMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You planned {target} questions but chose {count}.'**
+  String hwFormFewerMessage(int target, int count);
+
+  /// No description provided for @hwFormAlreadyDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} students have already done this homework. Changing the questions makes their scores unfair.'**
+  String hwFormAlreadyDone(int count);
+
+  /// No description provided for @hwFormChangedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the changed questions?'**
+  String get hwFormChangedTitle;
+
+  /// No description provided for @hwFormDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave without saving?'**
+  String get hwFormDiscardTitle;
+
+  /// No description provided for @hwFormDiscardMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your changes will be lost.'**
+  String get hwFormDiscardMessage;
+
+  /// No description provided for @hwFormKeepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get hwFormKeepEditing;
+
+  /// No description provided for @hwFormLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get hwFormLeave;
+
+  /// No description provided for @hwPickChapter.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a chapter'**
+  String get hwPickChapter;
+
+  /// No description provided for @hwPickSearchChapter.
+  ///
+  /// In en, this message translates to:
+  /// **'Search chapters'**
+  String get hwPickSearchChapter;
+
+  /// No description provided for @hwPickSearchCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Search theory cards'**
+  String get hwPickSearchCard;
+
+  /// No description provided for @hwPickSearchQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Search questions'**
+  String get hwPickSearchQuestion;
+
+  /// No description provided for @hwPickViewChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Chosen ({count})'**
+  String hwPickViewChosen(int count);
+
+  /// No description provided for @hwPickDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get hwPickDone;
+
+  /// No description provided for @hwPickSelectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get hwPickSelectAll;
+
+  /// No description provided for @hwPickRemoveAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove all'**
+  String get hwPickRemoveAll;
+
+  /// No description provided for @hwPickAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions added: {count}'**
+  String hwPickAdded(int count);
+
+  /// No description provided for @hwPickTargetReached.
+  ///
+  /// In en, this message translates to:
+  /// **'You have chosen {target} questions. Remove one, or change the number.'**
+  String hwPickTargetReached(int target);
+
+  /// No description provided for @hwPickNoQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'No questions here'**
+  String get hwPickNoQuestions;
+
+  /// No description provided for @hwSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get hwSubmit;
+
+  /// No description provided for @hwQuizSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your result has been saved'**
+  String get hwQuizSaved;
+
+  /// No description provided for @hwImageUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Image not available'**
+  String get hwImageUnavailable;
+
+  /// No description provided for @hwSeeResult.
+  ///
+  /// In en, this message translates to:
+  /// **'See result'**
+  String get hwSeeResult;
 }
 
 class _AppLocalizationsDelegate

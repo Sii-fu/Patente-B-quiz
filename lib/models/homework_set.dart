@@ -59,8 +59,17 @@ class HomeworkSet {
         (json['created_at'] ?? DateTime.now().toIso8601String()) as String,
       ),
       questionCount: (json['question_count'] as num?)?.toInt(),
-      submissionCount: (json['submission_count'] as int?) ?? 0,
+      submissionCount: _submissionCount(json),
     );
+  }
+
+  static int _submissionCount(Map<String, dynamic> json) {
+    // `homework_scores(count)` comes back as [{count: n}].
+    final embedded = json['homework_scores'];
+    if (embedded is List && embedded.isNotEmpty) {
+      return ((embedded.first as Map)['count'] as num?)?.toInt() ?? 0;
+    }
+    return (json['submission_count'] as num?)?.toInt() ?? 0;
   }
 
   Map<String, dynamic> toJson() {
@@ -95,28 +104,19 @@ class HomeworkSet {
     };
   }
 
+  /// Worked out from the dates each time, because the saved status is only
+  /// updated when an admin saves the homework.
   HomeworkLifecycle get lifecycle {
-    switch (status) {
-      case 'draft':
-        return HomeworkLifecycle.draft;
-      case 'scheduled':
-        return HomeworkLifecycle.upcoming;
-      case 'active':
-        return HomeworkLifecycle.active;
-      case 'completed':
-        return HomeworkLifecycle.completed;
-      default:
-        final now = DateTime.now();
-        if (isDraft) return HomeworkLifecycle.draft;
-        if (startsAt != null && startsAt!.isAfter(now)) {
-          return HomeworkLifecycle.upcoming;
-        }
-        if (endsAt != null && endsAt!.isBefore(now)) {
-          return HomeworkLifecycle.completed;
-        }
-        return HomeworkLifecycle.active;
+    if (isDraft) return HomeworkLifecycle.draft;
+    final now = DateTime.now();
+    if (startsAt != null && startsAt!.isAfter(now)) {
+      return HomeworkLifecycle.upcoming;
     }
+    if (hasEnded) return HomeworkLifecycle.completed;
+    return HomeworkLifecycle.active;
   }
+
+  bool get hasEnded => endsAt != null && !endsAt!.isAfter(DateTime.now());
 }
 
 enum HomeworkLifecycle {

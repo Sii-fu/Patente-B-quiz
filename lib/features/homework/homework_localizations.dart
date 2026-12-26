@@ -1,4 +1,5 @@
 import '../../l10n/app_localizations.dart';
+import '../../repositories/homework_repository.dart';
 
 extension HomeworkL10n on AppLocalizations {
   bool get _isIt => localeName.startsWith('it');
@@ -177,4 +178,91 @@ extension HomeworkL10n on AppLocalizations {
       : _isBn
           ? 'হোমওয়ার্ক শুরু করা যায়নি'
           : 'Failed to start homework';
+
+  String get homeworkConnectionError => _isIt
+      ? 'Connessione non riuscita. Controlla internet e riprova.'
+      : _isBn
+          ? 'সংযোগ হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।'
+          : 'Could not connect. Check your internet and try again.';
+
+  String get homeworkSavedAnswersSent => _isIt
+      ? 'Il tempo era scaduto. Le risposte salvate sono state inviate.'
+      : _isBn
+          ? 'সময় শেষ হয়ে গিয়েছিল। সংরক্ষিত উত্তরগুলো জমা দেওয়া হয়েছে।'
+          : 'Time had run out, so your saved answers were submitted.';
+
+  String get homeworkSubmitFailed => _isIt
+      ? 'Invio non riuscito. Le risposte sono salvate su questo telefono.'
+      : _isBn
+          ? 'জমা দেওয়া যায়নি। আপনার উত্তর এই ফোনে সংরক্ষিত আছে।'
+          : 'Could not submit. Your answers are saved on this phone.';
+
+  String get homeworkSubmitAgain => _isIt
+      ? 'Invia'
+      : _isBn
+          ? 'আবার জমা দিন'
+          : 'Submit again';
+
+  String get homeworkLeaveTitle => _isIt
+      ? 'Uscire dal compito?'
+      : _isBn
+          ? 'হোমওয়ার্ক থেকে বের হবেন?'
+          : 'Leave homework?';
+
+  String get homeworkLeaveMessage => _isIt
+      ? 'Le risposte restano salvate, ma il tempo continua a scorrere. Puoi rientrare prima che finisca.'
+      : _isBn
+          ? 'আপনার উত্তর সংরক্ষিত থাকবে, কিন্তু সময় চলতে থাকবে। সময় শেষ হওয়ার আগে ফিরে আসতে পারবেন।'
+          : 'Your answers stay saved, but the timer keeps running. You can come back before it ends.';
+
+  String get homeworkStay => _isIt
+      ? 'Resta'
+      : _isBn
+          ? 'থাকুন'
+          : 'Stay';
+
+  String get homeworkLeave => _isIt
+      ? 'Esci'
+      : _isBn
+          ? 'বের হন'
+          : 'Leave';
+
+  String homeworkBestScoreKept(int score) => _isIt
+      ? 'Il tuo punteggio migliore resta $score%.'
+      : _isBn
+          ? 'আপনার সেরা স্কোর $score% রাখা হয়েছে।'
+          : 'Your best score of $score% is kept.';
+
+  String homeworkErrorMessage(HomeworkError error) {
+    switch (error) {
+      case HomeworkError.notOpen:
+        return _isIt
+            ? 'Questo compito non è ancora aperto.'
+            : _isBn
+                ? 'এই হোমওয়ার্ক এখনও শুরু হয়নি।'
+                : 'This homework is not open yet.';
+      case HomeworkError.closed:
+        return _isIt
+            ? 'La scadenza di questo compito è passata.'
+            : _isBn
+                ? 'এই হোমওয়ার্কের সময়সীমা শেষ হয়ে গেছে।'
+                : 'The deadline for this homework has passed.';
+      case HomeworkError.attemptUsed:
+        return _isIt
+            ? 'Hai già usato il tuo unico tentativo.'
+            : _isBn
+                ? 'আপনি আপনার একমাত্র সুযোগটি ব্যবহার করে ফেলেছেন।'
+                : 'You have already used your only attempt.';
+      case HomeworkError.attemptInvalid:
+        return _isIt
+            ? 'Questo tentativo non può più essere inviato.'
+            : _isBn
+                ? 'এই উত্তরগুলো আর জমা দেওয়া যাবে না।'
+                : 'This attempt can no longer be submitted.';
+      case HomeworkError.noQuestions:
+        return quizNoQuestions;
+      case HomeworkError.other:
+        return homeworkFailedToStart;
+    }
+  }
 }

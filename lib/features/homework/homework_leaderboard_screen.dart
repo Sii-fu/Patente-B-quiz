@@ -6,25 +6,24 @@ import '../../models/homework_score.dart';
 import '../../models/homework_set.dart';
 import '../../repositories/homework_repository.dart';
 import 'homework_localizations.dart';
+import 'homework_ui.dart';
 
+/// Best score of every student who did the homework, best first.
 class HomeworkLeaderboardScreen extends StatefulWidget {
-  const HomeworkLeaderboardScreen({
-    super.key,
-    required this.homework,
-  });
+  const HomeworkLeaderboardScreen({super.key, required this.homework});
 
   final HomeworkSet homework;
 
   @override
-  State<HomeworkLeaderboardScreen> createState() => _HomeworkLeaderboardScreenState();
+  State<HomeworkLeaderboardScreen> createState() =>
+      _HomeworkLeaderboardScreenState();
 }
 
 class _HomeworkLeaderboardScreenState extends State<HomeworkLeaderboardScreen> {
   final HomeworkRepository _repository = HomeworkRepository();
 
-  bool _isLoading = true;
-  String? _error;
-  List<HomeworkScore> _rows = <HomeworkScore>[];
+  List<HomeworkScore>? _rows;
+  bool _failed = false;
 
   @override
   void initState() {
@@ -33,105 +32,85 @@ class _HomeworkLeaderboardScreenState extends State<HomeworkLeaderboardScreen> {
   }
 
   Future<void> _load() async {
-    setState(() {
-      _isLoading = true;
-      _error = null;
-    });
+    if (_failed) setState(() => _failed = false);
     try {
-      final scores = await _repository.getHomeworkLeaderboard(widget.homework.id);
-      if (!mounted) return;
-      setState(() {
-        _rows = scores;
-        _isLoading = false;
-      });
+      final rows = await _repository.getHomeworkLeaderboard(widget.homework.id);
+      if (mounted) setState(() => _rows = rows);
     } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _error = e.toString();
-        _isLoading = false;
-      });
+      debugPrint('Error loading homework leaderboard: $e');
+      if (mounted) setState(() => _failed = true);
     }
-  }
-
-  String _formatSeconds(int? seconds) {
-    if (seconds == null || seconds <= 0) return '--:--';
-    final mm = (seconds ~/ 60).toString().padLeft(2, '0');
-    final ss = (seconds % 60).toString().padLeft(2, '0');
-    return '$mm:$ss';
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    final currentUserId = Supabase.instance.client.auth.currentUser?.id;
-
+    final rows = _rows;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.homeworkLeaderboard),
-      ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : _error != null
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(_error!, textAlign: TextAlign.center),
-                        const SizedBox(height: 10),
-                        FilledButton(
-                          onPressed: _load,
-                          child: Text(l10n.retry),
+      appBar: AppBar(title: Text(l10n.homeworkLeaderboard)),
+      body: _failed
+          ? HomeworkMessage(
+              icon: Icons.cloud_off_outlined,
+              text: l10n.homeworkConnectionError,
+              onRetry: _load,
+            )
+          : rows == null
+              ? const Center(child: CircularProgressIndicator())
+              : RefreshIndicator(
+                  onRefresh: _load,
+                  child: rows.isEmpty
+                      ? HomeworkMessage(
+                          icon: Icons.leaderboard_outlined,
+                          text: l10n.hwResultsNobodyYet,
+                        )
+                      : ListView.separated(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          itemCount: rows.length,
+                          separatorBuilder: (_, _) =>
+                              const Divider(height: 1, indent: 64),
+                          itemBuilder: (_, i) => _row(i, rows[i], l10n),
                         ),
-                      ],
-                    ),
-                  ),
-                )
-              : _rows.isEmpty
-                  ? Center(child: Text(l10n.homeworkNoItems))
-                  : ListView.builder(
-                      padding: const EdgeInsets.all(12),
-                      itemCount: _rows.length,
-                      itemBuilder: (context, index) {
-                        final row = _rows[index];
-                        final isMe = currentUserId != null && row.userId == currentUserId;
-                        final displayName = (row.userDisplayName ?? '').trim().isEmpty
-                            ? 'User ${row.userId.substring(0, 8)}'
-                            : row.userDisplayName!.trim();
+                ),
+    );
+  }
 
-                        return Card(
-                          color: isMe
-                              ? theme.colorScheme.primaryContainer.withOpacity(0.45)
-                              : null,
-                          child: ListTile(
-                            leading: CircleAvatar(
-                              backgroundImage: (row.userAvatarUrl ?? '').isNotEmpty
-                                  ? NetworkImage(row.userAvatarUrl!)
-                                  : null,
-                              child: (row.userAvatarUrl ?? '').isEmpty
-                                  ? Text('${index + 1}')
-                                  : null,
-                            ),
-                            title: Text(
-                              displayName,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            subtitle: Text(
-                              '${l10n.homeworkRank}: ${index + 1} • ${l10n.resultTime}: ${_formatSeconds(row.durationSeconds)}',
-                            ),
-                            trailing: Text(
-                              '${row.scorePercentage}%',
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
+  Widget _row(int index, HomeworkScore score, AppLocalizations l10n) {
+    final theme = Theme.of(context);
+    final isMe =
+        score.userId == Supabase.instance.client.auth.currentUser?.id;
+    final name = (score.userDisplayName ?? '').trim();
+    return ListTile(
+      tileColor: isMe
+          ? theme.colorScheme.primaryContainer.withValues(alpha: 0.45)
+          : null,
+      leading: SizedBox(
+        width: 32,
+        child: Text(
+          '${index + 1}',
+          textAlign: TextAlign.center,
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: index < 3 || isMe ? FontWeight.w700 : null,
+          ),
+        ),
+      ),
+      title: Text(
+        [
+          name.isEmpty ? l10n.hwResultsNoName : name,
+          if (isMe) '(${l10n.hwYou})',
+        ].join(' '),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: isMe ? const TextStyle(fontWeight: FontWeight.w700) : null,
+      ),
+      subtitle: Text(l10n.hwMistakes(score.mistakes)),
+      trailing: Text(
+        '${score.scorePercentage}%',
+        style: theme.textTheme.titleMedium?.copyWith(
+          color: homeworkResultColor(context, good: score.isPassed),
+          fontWeight: FontWeight.w700,
+        ),
+      ),
     );
   }
 }

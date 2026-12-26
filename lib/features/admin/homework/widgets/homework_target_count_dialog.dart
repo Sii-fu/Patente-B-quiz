@@ -1,82 +1,87 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import '../../../../l10n/app_localizations.dart';
+
+/// Asks how many questions the homework should have.
 Future<int?> showHomeworkTargetCountDialog(
   BuildContext context, {
   required int initialCount,
-  bool barrierDismissible = true,
-}) async {
-  final controller = TextEditingController(text: initialCount.toString());
-  int selected = initialCount;
-  final quickOptions = <int>[10, 20, 30, 40, 50];
+}) =>
+    showDialog<int>(
+      context: context,
+      builder: (_) => _TargetCountDialog(initialCount: initialCount),
+    );
 
-  final value = await showDialog<int>(
-    context: context,
-    barrierDismissible: barrierDismissible,
-    builder: (context) {
-      return StatefulBuilder(
-        builder: (context, setState) => AlertDialog(
-          title: const Text('How many quizzes do you want in this homework?'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+class _TargetCountDialog extends StatefulWidget {
+  const _TargetCountDialog({required this.initialCount});
+
+  final int initialCount;
+
+  @override
+  State<_TargetCountDialog> createState() => _TargetCountDialogState();
+}
+
+class _TargetCountDialogState extends State<_TargetCountDialog> {
+  late final TextEditingController _controller =
+      TextEditingController(text: '${widget.initialCount}');
+
+  int? get _value {
+    final value = int.tryParse(_controller.text);
+    return value == null || value <= 0 ? null : value;
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return AlertDialog(
+      title: Text(l10n.homeworkQuestionCount),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TextField(
+            controller: _controller,
+            keyboardType: TextInputType.number,
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(3),
+            ],
+            onChanged: (_) => setState(() {}),
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
             children: [
-              TextField(
-                controller: controller,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Target quiz count',
-                  border: OutlineInputBorder(),
+              for (final option in const [10, 20, 30, 40, 50])
+                ChoiceChip(
+                  label: Text('$option'),
+                  showCheckmark: false,
+                  selected: _value == option,
+                  onSelected: (_) =>
+                      setState(() => _controller.text = '$option'),
                 ),
-                onChanged: (value) {
-                  final parsed = int.tryParse(value.trim());
-                  if (parsed != null && parsed > 0) {
-                    setState(() {
-                      selected = parsed;
-                    });
-                  }
-                },
-              ),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: quickOptions
-                    .map(
-                      (value) => ChoiceChip(
-                        selected: selected == value,
-                        label: Text('$value'),
-                        onSelected: (_) {
-                          setState(() {
-                            selected = value;
-                            controller.text = value.toString();
-                          });
-                        },
-                      ),
-                    )
-                    .toList(),
-              ),
             ],
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () {
-                final parsed = int.tryParse(controller.text.trim());
-                if (parsed == null || parsed <= 0) {
-                  return;
-                }
-                Navigator.pop(context, parsed);
-              },
-              child: const Text('Continue'),
-            ),
-          ],
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l10n.settingsCancel),
         ),
-      );
-    },
-  );
-
-  return value;
+        FilledButton(
+          onPressed:
+              _value == null ? null : () => Navigator.pop(context, _value),
+          child: Text(l10n.hwPickDone),
+        ),
+      ],
+    );
+  }
 }

@@ -13,6 +13,7 @@ class HomeworkScore {
   final int scorePercentage;
   final int? durationSeconds;
   final DateTime submittedAt;
+  final int attemptsCount;
 
   HomeworkScore({
     required this.id,
@@ -29,6 +30,7 @@ class HomeworkScore {
     required this.scorePercentage,
     this.durationSeconds,
     required this.submittedAt,
+    this.attemptsCount = 1,
   });
 
   factory HomeworkScore.fromJson(Map<String, dynamic> json) {
@@ -67,7 +69,6 @@ class HomeworkScore {
       userId: (json['user_id']).toString(),
       sessionId: json['session_id']?.toString(),
       userDisplayName: (profile?['full_name'] as String?) ??
-          (profile?['username'] as String?) ??
           json['user_name'] as String?,
       userAvatarUrl: profile?['avatar_url'] as String? ?? json['avatar_url'] as String?,
       correctAnswers: correct,
@@ -82,6 +83,7 @@ class HomeworkScore {
       submittedAt: DateTime.parse(
         (json['submitted_at'] ?? DateTime.now().toIso8601String()) as String,
       ),
+      attemptsCount: (json['attempts_count'] as num?)?.toInt() ?? 1,
     );
   }
 

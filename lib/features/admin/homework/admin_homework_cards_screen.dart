@@ -1,35 +1,32 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../l10n/app_localizations.dart';
 import '../../../models/theory_card.dart';
 import '../../../models/theory_chapter.dart';
 import '../../../repositories/homework_repository.dart';
-import 'admin_homework_finalize_screen.dart';
+import '../widgets/admin_ui.dart';
 import 'admin_homework_quizzes_screen.dart';
-import 'admin_homework_selected_screen.dart';
 import 'providers/homework_builder_provider.dart';
-import 'widgets/homework_selection_bottom_bar.dart';
-import 'widgets/homework_selection_progress_chip.dart';
-import 'widgets/homework_target_count_dialog.dart';
+import 'widgets/homework_picker_scaffold.dart';
 
+/// Question picker, step 2: the theory card.
 class AdminHomeworkCardsScreen extends StatefulWidget {
-  const AdminHomeworkCardsScreen({
-    super.key,
-    required this.chapter,
-  });
+  const AdminHomeworkCardsScreen({super.key, required this.chapter});
 
   final TheoryChapter chapter;
 
   @override
-  State<AdminHomeworkCardsScreen> createState() => _AdminHomeworkCardsScreenState();
+  State<AdminHomeworkCardsScreen> createState() =>
+      _AdminHomeworkCardsScreenState();
 }
 
 class _AdminHomeworkCardsScreenState extends State<AdminHomeworkCardsScreen> {
   final HomeworkRepository _repository = HomeworkRepository();
-  final TextEditingController _searchController = TextEditingController();
+  final TextEditingController _search = TextEditingController();
 
-  List<TheoryCard> _cards = <TheoryCard>[];
-  bool _isLoading = true;
+  List<TheoryCard>? _cards;
+  bool _failed = false;
 
   @override
   void initState() {
@@ -39,158 +36,96 @@ class _AdminHomeworkCardsScreenState extends State<AdminHomeworkCardsScreen> {
 
   @override
   void dispose() {
-    _searchController.dispose();
+    _search.dispose();
     super.dispose();
   }
 
   Future<void> _load() async {
-    setState(() => _isLoading = true);
-    final rows = await _repository.getTheoryCardsByChapter(widget.chapter.id);
-    if (!mounted) return;
-    setState(() {
-      _cards = rows;
-      _isLoading = false;
-    });
-  }
-
-  Future<void> _editTarget() async {
-    final builder = context.read<HomeworkBuilderProvider>();
-    final value = await showHomeworkTargetCountDialog(
-      context,
-      initialCount: builder.targetCount,
-    );
-    if (value == null) return;
-    builder.setTargetCount(value);
-  }
-
-  Future<void> _openSelected() async {
-    final builder = context.read<HomeworkBuilderProvider>();
-    await Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => ChangeNotifierProvider.value(
-          value: builder,
-          child: const AdminHomeworkSelectedScreen(),
-        ),
-      ),
-    );
-  }
-
-  Future<void> _continueToFinalize() async {
-    final builder = context.read<HomeworkBuilderProvider>();
-    final result = await Navigator.push<bool>(
-      context,
-      MaterialPageRoute(
-        builder: (_) => ChangeNotifierProvider.value(
-          value: builder,
-          child: const AdminHomeworkFinalizeScreen(),
-        ),
-      ),
-    );
-    if (result == true && mounted) {
-      Navigator.pop(context, true);
-    }
-  }
-
-  Future<void> _openQuizzes(TheoryCard card) async {
-    final builder = context.read<HomeworkBuilderProvider>();
-    final result = await Navigator.push<bool>(
-      context,
-      MaterialPageRoute(
-        builder: (_) => ChangeNotifierProvider.value(
-          value: builder,
-          child: AdminHomeworkQuizzesScreen(card: card),
-        ),
-      ),
-    );
-    if (result == true && mounted) {
-      Navigator.pop(context, true);
+    if (_failed) setState(() => _failed = false);
+    try {
+      final rows = await _repository.getTheoryCardsByChapter(widget.chapter.id);
+      if (mounted) setState(() => _cards = rows);
+    } catch (e) {
+      debugPrint('Error loading homework theory cards: $e');
+      if (mounted) setState(() => _failed = true);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final builder = context.watch<HomeworkBuilderProvider>();
+    final l10n = AppLocalizations.of(context)!;
     final lang = Localizations.localeOf(context).languageCode;
-    final query = _searchController.text.trim().toLowerCase();
-    final filtered = query.isEmpty
-        ? _cards
-        : _cards
-            .where((card) {
-              final title = card.getLocalizedTitle(lang) ?? '';
-              final text = card.getLocalizedText(lang);
-              return title.toLowerCase().contains(query) ||
-                  text.toLowerCase().contains(query);
-            })
-            .toList();
+    final builder = context.watch<HomeworkBuilderProvider>();
+    final query = _search.text.trim().toLowerCase();
+    final cards = _cards
+        ?.where((c) =>
+            (c.getLocalizedTitle(lang) ?? '').toLowerCase().contains(query) ||
+            c.getLocalizedText(lang).toLowerCase().contains(query))
+        .toList();
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.chapter.getLocalizedName(lang)),
-        actions: [
-          HomeworkSelectionProgressChip(
-            selectedCount: builder.selectedCount,
-            targetCount: builder.targetCount,
-            onEditTarget: _editTarget,
-          ),
-          const SizedBox(width: 8),
-        ],
-      ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: TextField(
-                    controller: _searchController,
-                    decoration: InputDecoration(
-                      hintText: 'Search theory card',
-                      prefixIcon: const Icon(Icons.search),
-                      suffixIcon: _searchController.text.isEmpty
-                          ? null
-                          : IconButton(
-                              onPressed: () {
-                                _searchController.clear();
-                                setState(() {});
-                              },
-                              icon: const Icon(Icons.clear),
-                            ),
+    return HomeworkPickerScaffold(
+      title: widget.chapter.getLocalizedName(lang),
+      body: _failed
+          ? AdminMessage.loadFailed(context, _load)
+          : cards == null
+              ? const Center(child: CircularProgressIndicator())
+              : Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                      child: AdminSearchField(
+                        controller: _search,
+                        hint: l10n.hwPickSearchCard,
+                        onChanged: (_) => setState(() {}),
+                      ),
                     ),
-                    onChanged: (_) => setState(() {}),
-                  ),
-                ),
-                Expanded(
-                  child: ListView.builder(
-                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-                    itemCount: filtered.length,
-                    itemBuilder: (context, index) {
-                      final card = filtered[index];
-                      final title = card.getLocalizedTitle(lang) ?? 'Theory Card #${card.id}';
-                      return Card(
-                        child: ListTile(
-                          title: Text(
-                            title,
-                            style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          subtitle: Text('• Subtopic: ${card.subtopicId ?? '-'}'),
-                          trailing: const Icon(Icons.chevron_right),
-                          onTap: () => _openQuizzes(card),
+                    Expanded(
+                      child: ListView.separated(
+                        itemCount: cards.length,
+                        separatorBuilder: (_, _) => const Divider(
+                          height: 1,
+                          indent: 16,
+                          endIndent: 16,
                         ),
-                      );
-                    },
+                        itemBuilder: (_, i) => _row(cards[i], builder, l10n),
+                      ),
+                    ),
+                  ],
+                ),
+    );
+  }
+
+  Widget _row(
+    TheoryCard card,
+    HomeworkBuilderProvider builder,
+    AppLocalizations l10n,
+  ) {
+    final theme = Theme.of(context);
+    final lang = Localizations.localeOf(context).languageCode;
+    final title = (card.getLocalizedTitle(lang) ?? '').trim();
+    final chosen = builder.selectedInSubtopic(card.subtopicId);
+    final hasQuestions = card.subtopicId != null;
+    return ListTile(
+      enabled: hasQuestions,
+      title: Text(
+        title.isEmpty ? card.getLocalizedText(lang) : title,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+      ),
+      subtitle: !hasQuestions
+          ? Text(l10n.hwPickNoQuestions)
+          : chosen == 0
+              ? null
+              : Text(
+                  l10n.hwPickViewChosen(chosen),
+                  style: TextStyle(
+                    color: theme.colorScheme.primary,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
-              ],
-            ),
-      bottomNavigationBar: HomeworkSelectionBottomBar(
-        selectedCount: builder.selectedCount,
-        onViewSelected: _openSelected,
-        onClearAll: builder.clearAllSelected,
-        onContinue: _continueToFinalize,
-      ),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () =>
+          pushHomeworkPicker(context, AdminHomeworkQuizzesScreen(card: card)),
     );
   }
 }

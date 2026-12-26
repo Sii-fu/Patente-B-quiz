@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../l10n/app_localizations.dart';
+import '../../../models/homework_results.dart';
 import '../../../models/homework_set.dart';
-import '../../../models/homework_score.dart';
 import '../../../repositories/homework_repository.dart';
+import '../widgets/admin_ui.dart';
 import 'admin_homework_create_screen.dart';
+import 'admin_homework_results_screen.dart';
 import 'widgets/admin_homework_card.dart';
 
+/// The admin homework list, one tab per state.
 class AdminHomeworkManagementScreen extends StatefulWidget {
   const AdminHomeworkManagementScreen({super.key});
 
@@ -16,361 +20,213 @@ class AdminHomeworkManagementScreen extends StatefulWidget {
 }
 
 class _AdminHomeworkManagementScreenState
-    extends State<AdminHomeworkManagementScreen> {
+    extends State<AdminHomeworkManagementScreen>
+    with SingleTickerProviderStateMixin {
+  static const _tabs = [
+    HomeworkLifecycle.active,
+    HomeworkLifecycle.upcoming,
+    HomeworkLifecycle.draft,
+    HomeworkLifecycle.completed,
+  ];
+
   final HomeworkRepository _repository = HomeworkRepository();
+  late final TabController _tabController =
+      TabController(length: _tabs.length, vsync: this);
 
-  List<HomeworkSet> _scheduled = <HomeworkSet>[];
-  List<HomeworkSet> _active = <HomeworkSet>[];
-  List<HomeworkSet> _completed = <HomeworkSet>[];
-  bool _isLoading = true;
-
-  int _totalSubmissions = 0;
-  int _totalQuizzesAssigned = 0;
+  List<HomeworkSet> _all = [];
+  Map<String, HomeworkProgressCount> _progress = {};
+  bool _loading = true;
+  bool _failed = false;
 
   @override
   void initState() {
     super.initState();
-    _load();
+    _load(chooseTab: true);
   }
 
-  Future<void> _load() async {
-    setState(() => _isLoading = true);
-    final all = await _repository.getHomeworkSets();
-    final enriched = await Future.wait(all.map(_repository.enrichHomeworkStats));
-
-    final scheduled = enriched
-        .where(
-          (h) =>
-              h.lifecycle == HomeworkLifecycle.upcoming ||
-              h.lifecycle == HomeworkLifecycle.draft,
-        )
-        .toList();
-    final active = enriched.where((h) => h.lifecycle == HomeworkLifecycle.active).toList();
-    final completed =
-        enriched.where((h) => h.lifecycle == HomeworkLifecycle.completed).toList();
-
-    scheduled.sort((a, b) {
-      final ad = a.startsAt ?? a.createdAt;
-      final bd = b.startsAt ?? b.createdAt;
-      return ad.compareTo(bd);
-    });
-    active.sort((a, b) {
-      final ad = a.startsAt ?? a.createdAt;
-      final bd = b.startsAt ?? b.createdAt;
-      return bd.compareTo(ad);
-    });
-    completed.sort((a, b) {
-      final ad = a.endsAt ?? a.createdAt;
-      final bd = b.endsAt ?? b.createdAt;
-      return bd.compareTo(ad);
-    });
-
-    final totalSubmissions =
-        enriched.fold<int>(0, (acc, h) => acc + h.submissionCount);
-    final totalQuizzes =
-        enriched.fold<int>(0, (acc, h) => acc + (h.questionCount ?? 0));
-
-    if (!mounted) return;
-    setState(() {
-      _scheduled = scheduled;
-      _active = active;
-      _completed = completed;
-      _totalSubmissions = totalSubmissions;
-      _totalQuizzesAssigned = totalQuizzes;
-      _isLoading = false;
-    });
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
   }
 
-  Future<void> _openCreate({HomeworkSet? edit}) async {
-    HapticFeedback.mediumImpact();
-    final changed = await Navigator.push<bool>(
-      context,
-      MaterialPageRoute(
-        builder: (_) => AdminHomeworkCreateScreen(editingHomework: edit),
-      ),
-    );
-    if (changed == true && mounted) {
-      _load();
+  Future<void> _load({bool quiet = false, bool chooseTab = false}) async {
+    if (!quiet) {
+      setState(() {
+        _loading = true;
+        _failed = false;
+      });
+    }
+    try {
+      final (all, progress) = await (
+        _repository.getHomeworkSets(),
+        _repository.getHomeworkProgress(),
+      ).wait;
+      if (!mounted) return;
+      setState(() {
+        _all = all;
+        _progress = progress;
+        _loading = false;
+        _failed = false;
+      });
+      if (chooseTab) {
+        // Open on the first tab that has something in it.
+        final first = _tabs.indexWhere((t) => _itemsFor(t).isNotEmpty);
+        if (first > 0) _tabController.index = first;
+      }
+    } catch (e) {
+      debugPrint('Error loading homework list: $e');
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _failed = true;
+      });
     }
   }
 
-  Future<void> _deleteHomework(HomeworkSet homework) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Delete Homework'),
-        content: Text('Delete "${homework.title}"?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
-          ),
-        ],
+  List<HomeworkSet> _itemsFor(HomeworkLifecycle tab) {
+    final items = _all.where((h) => h.lifecycle == tab).toList();
+    switch (tab) {
+      case HomeworkLifecycle.active: // closing first
+        items.sort((a, b) => (a.endsAt ?? DateTime(9999))
+            .compareTo(b.endsAt ?? DateTime(9999)));
+      case HomeworkLifecycle.upcoming: // opening first
+        items.sort((a, b) => (a.startsAt ?? a.createdAt)
+            .compareTo(b.startsAt ?? b.createdAt));
+      case HomeworkLifecycle.draft:
+        items.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      case HomeworkLifecycle.completed: // latest first
+        items.sort((a, b) =>
+            (b.endsAt ?? b.createdAt).compareTo(a.endsAt ?? a.createdAt));
+    }
+    return items;
+  }
+
+  // ── Actions ───────────────────────────────────────────────────────────────
+
+  Future<void> _openForm({HomeworkSet? edit, HomeworkSet? copyOf}) async {
+    HapticFeedback.selectionClick();
+    final saved = await Navigator.push<HomeworkLifecycle>(
+      context,
+      MaterialPageRoute(
+        settings: const RouteSettings(name: AdminHomeworkCreateScreen.route),
+        builder: (_) => AdminHomeworkCreateScreen(
+          editingHomework: edit,
+          copyOf: copyOf,
+        ),
       ),
     );
-    if (confirmed != true) return;
+    if (saved == null || !mounted) return;
+    _tabController.animateTo(_tabs.indexOf(saved));
+    _load(quiet: true);
+  }
 
-    final success = await _repository.deleteHomework(homework.id);
+  void _openResults(HomeworkSet homework) {
+    HapticFeedback.selectionClick();
+    Navigator.push<void>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => AdminHomeworkResultsScreen(homework: homework),
+      ),
+    );
+  }
+
+  Future<void> _delete(HomeworkSet homework) async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await confirmAdminDelete(
+      context,
+      title: l10n.hwAdminDeleteTitle,
+      itemName: homework.title,
+    );
+    if (!confirmed) return;
+    final ok = await _repository.deleteHomework(homework.id);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(success ? 'Homework deleted.' : 'Failed to delete homework.'),
+        content: Text(ok ? l10n.hwAdminDeleted : l10n.hwAdminDeleteFailed),
       ),
     );
-    if (success) {
-      _load();
-    }
+    if (ok) _load(quiet: true);
   }
 
-  Future<void> _showHomeworkDetails(HomeworkSet homework) async {
-    showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(homework.title),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Quizzes: ${homework.questionCount ?? 0}'),
-            Text('Time limit: ${homework.timeLimitMinutes} min'),
-            Text('Start: ${homework.startsAt?.toLocal() ?? '-'}'),
-            Text('End: ${homework.endsAt?.toLocal() ?? '-'}'),
-            Text('Submissions: ${homework.submissionCount}'),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _showResults(HomeworkSet homework) async {
-    final scores = await _repository.getHomeworkScores(homework.id);
-    if (!mounted) return;
-
-    final attempts = scores.length;
-    final average = attempts == 0
-        ? 0.0
-        : scores.map((s) => s.scorePercentage).reduce((a, b) => a + b) / attempts;
-    final best = attempts == 0
-        ? null
-        : scores.map((s) => s.scorePercentage).reduce((a, b) => a > b ? a : b);
-
-    showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text('Results • ${homework.title}'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Attempts: $attempts'),
-            Text('Average score: ${average.toStringAsFixed(1)}%'),
-            Text('Best score: ${best?.toStringAsFixed(0) ?? '-'}%'),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _showLeaderboard(HomeworkSet homework) async {
-    final scores = await _repository.getHomeworkScores(homework.id);
-    if (!mounted) return;
-
-    final sorted = List<HomeworkScore>.from(scores)
-      ..sort((a, b) => b.scorePercentage.compareTo(a.scorePercentage));
-    final top = sorted.take(20).toList();
-
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      builder: (context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Leaderboard • ${homework.title}',
-                style: Theme.of(context)
-                    .textTheme
-                    .titleLarge
-                    ?.copyWith(fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 12),
-              Expanded(
-                child: top.isEmpty
-                    ? const Center(child: Text('No submissions yet.'))
-                    : ListView.builder(
-                        itemCount: top.length,
-                        itemBuilder: (context, index) {
-                          final item = top[index];
-                          return ListTile(
-                            leading: CircleAvatar(child: Text('${index + 1}')),
-                            title: Text('User: ${item.userId.substring(0, 8)}...'),
-                            subtitle: Text(
-                              'Correct: ${item.correctAnswers} / ${item.totalQuestions}',
-                            ),
-                            trailing: Text('${item.scorePercentage}%'),
-                          );
-                        },
-                      ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildAnalyticsSummary() {
-    final totalHomeworks = _scheduled.length + _active.length + _completed.length;
-    final averageSubmissions =
-        totalHomeworks == 0 ? 0.0 : _totalSubmissions / totalHomeworks;
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Homework Analytics',
-              style: Theme.of(context)
-                  .textTheme
-                  .titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 14,
-              runSpacing: 8,
-              children: [
-                _MetricChip(label: 'Total Homeworks', value: '$totalHomeworks'),
-                _MetricChip(label: 'Total Submissions', value: '$_totalSubmissions'),
-                _MetricChip(label: 'Total Quizzes Assigned', value: '$_totalQuizzesAssigned'),
-                _MetricChip(
-                  label: 'Avg Submissions/Homework',
-                  value: averageSubmissions.toStringAsFixed(1),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSection(String title, List<HomeworkSet> items) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              '$title (${items.length})',
-              style: Theme.of(context)
-                  .textTheme
-                  .titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 10),
-            if (items.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 8),
-                child: Text('No homework in this section.'),
-              )
-            else
-              ...items.map(
-                (item) => AdminHomeworkCard(
-                  homework: item,
-                  onView: () => _showHomeworkDetails(item),
-                  onEdit: () => _openCreate(edit: item),
-                  onDelete: () => _deleteHomework(item),
-                  onResults: () => _showResults(item),
-                  onLeaderboard: () => _showLeaderboard(item),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
+  // ── UI ────────────────────────────────────────────────────────────────────
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final bar = Theme.of(context).appBarTheme.foregroundColor;
+
+    String label(HomeworkLifecycle tab) => switch (tab) {
+          HomeworkLifecycle.active => l10n.hwAdminActive,
+          HomeworkLifecycle.upcoming => l10n.hwAdminScheduled,
+          HomeworkLifecycle.draft => l10n.hwAdminDrafts,
+          HomeworkLifecycle.completed => l10n.hwAdminEnded,
+        };
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Homework'),
+        title: Text(l10n.homeworkTitle),
+        bottom: TabBar(
+          controller: _tabController,
+          isScrollable: true,
+          tabAlignment: TabAlignment.center,
+          labelColor: bar,
+          unselectedLabelColor: bar?.withValues(alpha: 0.8),
+          indicatorColor: bar,
+          dividerColor: Colors.transparent,
+          tabs: [
+            for (final tab in _tabs)
+              Tab(
+                text: _loading || _failed
+                    ? label(tab)
+                    : '${label(tab)} (${_itemsFor(tab).length})',
+              ),
+          ],
+        ),
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _openCreate(),
+        onPressed: () => _openForm(),
         icon: const Icon(Icons.add),
-        label: const Text('Create Homework'),
+        label: Text(l10n.hwAdminNew),
       ),
-      body: _isLoading
+      body: _loading
           ? const Center(child: CircularProgressIndicator())
-          : RefreshIndicator(
-              onRefresh: _load,
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(12, 12, 12, 96),
-                children: [
-                  _buildAnalyticsSummary(),
-                  _buildSection('Scheduled Homeworks', _scheduled),
-                  _buildSection('Active Homeworks', _active),
-                  _buildSection('Completed Homeworks', _completed),
-                ],
-              ),
-            ),
+          : _failed
+              ? AdminMessage.loadFailed(context, _load)
+              : TabBarView(
+                  controller: _tabController,
+                  children: [for (final tab in _tabs) _list(tab, l10n)],
+                ),
     );
   }
-}
 
-class _MetricChip extends StatelessWidget {
-  const _MetricChip({
-    required this.label,
-    required this.value,
-  });
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest.withOpacity(0.45),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _list(HomeworkLifecycle tab, AppLocalizations l10n) {
+    final items = _itemsFor(tab);
+    return RefreshIndicator(
+      onRefresh: () => _load(quiet: true),
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
         children: [
-          Text(
-            label,
-            style: theme.textTheme.labelMedium,
-          ),
-          const SizedBox(height: 2),
-          Text(
-            value,
-            style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
-          ),
+          if (items.isEmpty)
+            AdminMessage(
+              icon: Icons.assignment_outlined,
+              title: switch (tab) {
+                HomeworkLifecycle.active => l10n.hwAdminNoActive,
+                HomeworkLifecycle.upcoming => l10n.hwAdminNoScheduled,
+                HomeworkLifecycle.draft => l10n.hwAdminNoDrafts,
+                HomeworkLifecycle.completed => l10n.hwAdminNoEnded,
+              },
+            ),
+          for (final homework in items)
+            AdminHomeworkCard(
+              homework: homework,
+              progress: _progress[homework.id],
+              onEdit: () => _openForm(edit: homework),
+              onDuplicate: () => _openForm(copyOf: homework),
+              onDelete: () => _delete(homework),
+              onResults: () => _openResults(homework),
+            ),
         ],
       ),
     );
